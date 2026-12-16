@@ -17,16 +17,28 @@ CPRMV is meant to do.
 
 What the **CPRMV API cannot provide easily** (details in section 6):
 
-- **No catalogue.** The API resolves one rule set from a reference you already know. It has no
-  endpoint that lists or searches rule sets, organisations or services. The registry's catalogue
-  page is exactly such a list. The roadmap plans listings along specific relations (the rule sets
-  based on a given one; one organisation's rule sets through a publishing node), but not a general
-  catalogue.
+- **Catalogues exist, but only whole.** CPRMV treats an organisation or service register as a
+  source of rule sets: a register's catalogue, as valid on a date, is one rule set, and each
+  organisation or service in it is one rule. The ROO method (the Dutch register of government
+  organisations) already returns the whole catalogue this way: `GET /rules/ROO_2026-12-16` lists
+  all 1,449 organisations. So the API *can* enumerate organisations. Services follow the same
+  model: DSO activities are served as services by the DSO service register, which still answers
+  one activity at a time. What the API lacks is **pagination**: the whole catalogue comes in one answer
+  (2.3 MB, 14 seconds on acceptance), and nothing tells a client the total or lets it ask for the
+  next page. Section 6.1 describes what is needed; the plan is tracked in the CPRMV repository
+  ([open-regels/cprmv#80](https://github.com/open-regels/cprmv/issues/80)).
+- **No general search over rule sets.** Rule sets are found through the registers (organisation →
+  services → rule sets), and those reverse lookups are not implemented yet. A search index over
+  all sources is a later step.
 - **No French sources yet.** The API fetches from Dutch and EU publication repositories (BWB,
   CVDR, DSO, Operaton, EU Cellar…). OpenFisca, Catala, RegAlgo and Légifrance are described in the
   vocabulary but have no implementation in the API. Publicodes is not acknowledged at all.
-- **Organisation and service registers are stubs.** The competent authority is often a label
-  rather than an identifier. Planned for 0.4.4 (December 2026).
+- **Registers are partly implemented.** ROO answers by organisation (by OIN, by URI, or by another
+  ROO field) and as a whole catalogue. The DSO service register finds the service and competent
+  authority of a DSO activity (through ROO). The reverse lookups (the services of an organisation,
+  the rule sets of a service) still return nothing, and for most other sources the competent
+  authority is a label rather than an identifier. "Always the right competent authority" is planned
+  for 0.4.4 (December 2026).
 - **Catalogue-specific information is outside CPRMV's scope**: input/output JSON schemas, sample
   input, entry point, code openness, pinned commit, thematic area, human-readable title and
   description, and the calculation service.
@@ -35,7 +47,8 @@ What the **front end is missing** to use CPRMV (details in section 5):
 
 - A data source other than files: today `core` validates JSON files at build time, and nothing can
   read a remote source or RDF.
-- A list of what to fetch, since the API cannot enumerate.
+- A list of what to fetch: the API can enumerate organisations and services through their
+  registers, but not yet page by page, and not rule sets directly.
 - A mapping from CPRMV (full-IRI keys, versioned namespaces, method IRIs) to the record and its
   presenters.
 - A policy for an unreachable API during a static build.
@@ -44,8 +57,8 @@ What the **front end is missing** to use CPRMV (details in section 5):
 **Recommended path** (section 7): first publish the registry's own records as CPRMV (JSON-LD),
 which is cheap and was already anticipated by ADR-0002; then enrich records by reference from the
 CPRMV API (legal bases, competent authority); and plan a fully CPRMV-backed registry only once
-the API offers a catalogue endpoint and French methods. Section 7 lists concrete requests for the
-CPRMV roadmap.
+the API pages through its register catalogues and offers French methods. Section 7 lists concrete
+requests for the CPRMV roadmap.
 
 ## 2. CPRMV in brief
 
@@ -73,7 +86,7 @@ The main concepts (from `rdf/0.4.4/cprmv.ttl` and the shapes in `rdf/0.4.4/cprmv
 | `cprmv:RuleMethod` | A method used with a rule set: how it was formalised (Catala, OpenFisca, DMN), serialised (XML, JSON), published (Légifrance, BWB), referenced (ELI, Juriconnect), executed or tested. Each method is an identified resource with a documentation page. | `cprmv:id`, `cprmv:methodKind` (1..n) |
 | Method kinds | Since 0.4.4, a SKOS concept scheme (`cprmv:MethodKinds`): analysis, formalisation, serialisation, codification, execution, explanation, test, publication, reference, organisation register, service register. A method can have several kinds. | |
 | Echelons | A concept scheme (`cprmv:Echelons`: natural, semantic, ontologic, logic, operable, support) for how far a method refines rules from legal text towards executable code (`cprmv:refinesFrom`, `cprmv:refinesTowards`). | |
-| Organisation and service registers | `cprmv:OrganisationRegister`, `cprmv:ServiceRegister`, `cprmv:OrganisationCatalog`, `cprmv:ServiceCatalog`, `cprmv:AcknowledgedOrganisation`, `cprmv:AcknowledgedService`: where the authoritative list of organisations and services lives, and how a rule set is tied to them. | |
+| Organisation and service registers | `cprmv:OrganisationRegister` and `cprmv:ServiceRegister` are method kinds: a method of that kind reads a register. What it returns is a rule set like any other: a `cprmv:OrganisationCatalog` or `cprmv:ServiceCatalog` (the register's contents as valid on a date), whose rules are the `cprmv:AcknowledgedOrganisation`s or `cprmv:AcknowledgedService`s. This is how a rule set is tied to its service and competent authority, and how organisations and services can be enumerated. | |
 | Explanation, tests, decisions | `cprmv:Explanation`, `cprmv:TestCase`, `cprmv:TestSet`, `cprmv:Decision`, `cprmv:Case`: declared in the vocabulary, not used by the API. | |
 
 Methods relevant to the French registry that the vocabulary already describes (folders under
@@ -111,8 +124,11 @@ declares an id format), so references are repository-specific: `BWBR…` for nat
 implementation in `serve_api/methods/`: `bwb` and `cvdr` (via `repository_overheid_nl` and
 `frbr_sru`, which also finds the version valid at a date), `eucellar`/`fmx4` (EU law), `dso`/`sttr`
 (Dutch environment and planning rules), `operaton`/`open_regels_nl` (DMN decision models on an
-Operaton engine), `iou` (rules from the IOU architecture), and `roo` (the Dutch register of
-government organisations, as a source of organisation data).
+Operaton engine), and `iou` (rules from the IOU architecture). Two methods read registers:
+`roo` (the Dutch register of government organisations: one organisation by OIN or another ROO
+field, `roo-uri` by its TOOI URI, and `roo-catalogus` for the whole register), and
+`dso-service-register` (the service behind a DSO activity, with its competent authority looked up
+in ROO).
 
 A real response, shortened (stable API, `GET /rules/BWBR0015703,Artikel 20`, the Dutch
 Participation Act; keys are full IRIs, `cprmv:` abbreviated here for readability):
@@ -161,7 +177,10 @@ From `ROADMAP.md` (which states it can change without notice) and the code on `a
 | MCP endpoint | Implemented |
 | Method kinds as soft types, governance layering of method configuration (local, national, EU, world) | 0.4.4, December 2026 (acceptance now) |
 | Always a service with the correct competent authority, for every method | Planned 0.4.4 |
-| Use organisation and product/service catalogue information in references to `/rules` | Planned 0.4.4. The classes exist (`serve_api/methods/OrganisationRegister.py`, `ServiceRegister.py`), but every lookup returns an empty result |
+| Organisation register: one organisation, or the whole catalogue as one rule set | Implemented for ROO (`roo`, `roo-uri`, `roo-catalogus`) |
+| Service register: the service and competent authority of a rule set | Implemented for DSO (`dso-service-register`, which looks the authority up in ROO) |
+| Service register reverse lookups: the services of an organisation, the rule sets of a service | Not implemented: `get_services_by_organisation` and `get_rulesets_by_service` return nothing |
+| Use organisation and product/service catalogue information in references to `/rules` | Planned 0.4.4 |
 | Methods for Catala, RegelSpraak, OpenFisca, Légifrance, MC/DC | Planned 0.4.4. Described in the vocabulary, no API implementation |
 | Automatically find `isBasedOn` links (ref2link); navigate them in both directions ("all rule sets based on this one") | Planned 0.4.4 |
 | Caching of fetched rule sets, with automatic re-fetching of new versions | Planned 0.4.5, Q1 2027 |
@@ -169,7 +188,9 @@ From `ROADMAP.md` (which states it can change without notice) and the code on `a
 | Explanation, test sets, decisions | Vocabulary only |
 | Listing along a relation: the rule sets based on a given rule set, and the reverse | Planned 0.4.4 |
 | Listing one organisation's rule sets, through an API instance hosted as that organisation's publishing node | Implied by the publishing node, 0.4.5 |
-| A general listing or search of rule sets across organisations | Neither implemented nor on the roadmap |
+| Paging through a rule set (and so through a register's catalogue), with its total number of rules | Not implemented; proposed (section 6.1) |
+| One `/organisations` and one `/services` view over all configured registers | Not implemented; proposed (section 6.1) |
+| A search index over all rule sets from all sources | Not implemented; a later step (section 6.1) |
 
 ## 3. How the registry gets its data today
 
@@ -227,10 +248,12 @@ records, now.
    `web/server/utils/registry.ts` reads them from server assets. A CPRMV source would need an
    adapter (in `core`, or a pipeline step as the architecture already plans with `pipeline/`)
    that fetches rule sets and produces the same records, or a second input that merges with them.
-2. **A list of what to fetch.** The API cannot enumerate rule sets, so the registry needs its own
-   seed: a list of references per record (for example `BWBR0015703`, or later a Légifrance ELI).
-   In practice that list is the record files themselves, which is why section 7 recommends
-   enrichment over replacement.
+2. **A list of what to fetch.** The API can enumerate organisations and services through their
+   registers (section 6.1), but not rule sets directly, and not page by page. Until the registers
+   page and answer "the rule sets of this service", the registry needs its own seed: a list of
+   references per record (for example `BWBR0015703`, or later a Légifrance ELI). In practice that
+   list is the record files themselves, which is why section 7 recommends enrichment over
+   replacement.
 3. **Reading RDF.** Responses use full IRIs as keys, and the namespace changes with every
    vocabulary version (`…/cprmv/0.4.3#` on stable, `…/0.4.4#` on acceptance). The adapter has to
    read JSON-LD (or Turtle) with a context, and accept more than one CPRMV version, rather than
@@ -253,16 +276,62 @@ records, now.
 
 ## 6. What the CPRMV API cannot easily provide
 
+### 6.1 Enumeration: registers as rule sets, and the missing pagination
+
+CPRMV has no separate catalogue endpoint, by design: a register is read by a method like any
+publication repository, and what it returns is a rule set. The catalogue of a register as valid on
+a date is one `cprmv:OrganisationCatalog` or `cprmv:ServiceCatalog`, and each organisation or
+service in it is one rule. Within a rule set the API can already select one rule by its id, and
+the ROO method can also look an organisation up by other fields (OIN, TOOI URI, or another ROO
+key). Enumerating organisations or services therefore means fetching a register's catalogue.
+
+Measured on the acceptance API on 16 December 2026:
+
+| Request | Answer |
+|---|---|
+| `GET /rules/ROO_2026-12-16` (`roo-catalogus`, the whole ROO register) | 1,449 organisations, 2.3 MB of `cprmv-json`, 14 seconds |
+| The same list from ROO itself (`api-organisaties.overheid.nl/v1/overheidsorganisaties`) | 245 KB, 0.2 seconds |
+| `GET /rules/ROO.oin=00000001003214345000` (one organisation) | 17 KB, 0.2 seconds |
+
+So enumeration works, and for ROO the whole catalogue is still manageable. For larger registers
+(a national service catalogue, or all DSO activities) one answer with every rule will not be. What
+is missing, and essential for performance:
+
+- **Pagination on `/rules`.** A rule set (any rule set, not only a catalogue) can be fetched a page
+  of N rules at a time, and every answer states the total number of rules in the rule set. The
+  register methods then fetch only the page asked for from their source, where the source allows
+  it, instead of the whole catalogue.
+- **Stable rule ids in catalogues.** The organisations in the ROO catalogue are numbered by
+  position (`item_0` … `item_1448`). For a page, or a single entry, to be addressable over time,
+  each rule's id should be the organisation's or service's own identifier.
+- **A whole-catalogue method for every register.** ROO has one (`roo-catalogus`); the DSO service
+  register resolves one activity at a time, and has no counterpart that lists all activities.
+- **One view over all registers.** `/organisations` and `/services` endpoints are not a new kind of
+  thing in CPRMV: they would be variants of `/rules` that aggregate all configured organisation or
+  service registers (optionally filtered by register, by method or by field) into one rule set,
+  which again needs pagination.
+- **The reverse lookups**: the services of an organisation, the rule sets of a service. With these,
+  the registers become the path to rule sets: organisation → services → rule sets.
+
+A search index over all rule sets from all sources is wanted as well, but comes later, once the
+projects that use CPRMV are aligned. It could be the Linked Data Explorer's TriplyDB used as an
+index, or something CPRMV defines itself.
+
+This plan is tracked in the CPRMV repository ([open-regels/cprmv#80](https://github.com/open-regels/cprmv/issues/80)), together with the other requests
+gathered from the projects that use the API.
+
+### 6.2 Other gaps
+
 **Intended, but not implemented yet:**
 
 - **French publication and formalisation sources.** OpenFisca, Catala and Légifrance are on the
   0.4.4 roadmap and described in the vocabulary; RegAlgo is described with an example. None has
   API code yet, and the roadmap date (21 December 2026) is ambitious for all of them. Publicodes is
   neither described nor planned.
-- **Organisation and service registers.** The classes exist but return nothing. For France the
-  natural register would be the
-  [Annuaire de l'administration](https://lannuaire.service-public.fr/) or the SIRENE identifiers;
-  only the Dutch ROO is modelled.
+- **Organisation and service registers beyond the Netherlands.** ROO and the DSO service register
+  are the only ones implemented. For France the natural register would be the
+  [Annuaire de l'administration](https://lannuaire.service-public.fr/) or the SIRENE identifiers,
+  read by an `OrganisationRegister` method in the same way.
 - **Authority as an identifier**, for every method: planned for 0.4.4.
 - **Navigating `isBasedOn`** in both directions, and finding links automatically: planned for
   0.4.4.
@@ -273,10 +342,10 @@ records, now.
 
 **Not intended, as CPRMV stands today:**
 
-- **A general catalogue or search endpoint.** The API is a resolver: given a reference, it returns
-  the rule set; the planned listings follow one relation or one organisation. Listing everything a country publishes is the role of a register or a portal (in the
-  Netherlands, regels.overheid.nl), which a catalogue endpoint or the publishing-node feature
-  could feed. This is a question to put to the CPRMV maintainers, not a given.
+- **A separate catalogue endpoint outside the rule-set model.** The API is a resolver: given a
+  reference, it returns a rule set. Enumeration fits this model through register catalogues
+  (section 6.1); a listing that is not a rule set does not. Free-text search across everything a
+  country publishes is the role of an index or a portal (in the Netherlands, regels.overheid.nl).
 - **Catalogue-specific metadata**: human-readable titles and descriptions per language, thematic
   area, tags, code openness, pinned commit, record dates.
 - **Execution contracts**: JSON Schemas for inputs and outputs, sample inputs, entry points and
@@ -303,13 +372,15 @@ needs the adapter, mapping and failure policy from section 5, at a small scale.
 
 **C. A CPRMV-backed registry.** Records come from CPRMV API instances and registers; the
 registry keeps only what CPRMV does not model. This depends on items that are not implemented:
-a catalogue or listing endpoint (or the publishing node), the French methods, and a French
-organisation register. It is a target for 2027, not a project to start now.
+paginated register catalogues with the reverse lookups (or the publishing node), the French
+methods, and a French organisation register. It is a target for 2027, not a project to start now.
 
 **Requests for the CPRMV roadmap**, which would make B and C feasible:
 
-1. A listing endpoint: the rule sets known to an instance, filterable by organisation, service
-   and method (or the publishing node with such a listing).
+1. Pagination on `/rules` with the total number of rules, register methods that fetch one page
+   from their source, stable ids in catalogues, and `/organisations` and `/services` as aggregated
+   views over the configured registers; then the reverse lookups (services of an organisation,
+   rule sets of a service). See section 6.1 and [open-regels/cprmv#80](https://github.com/open-regels/cprmv/issues/80).
 2. A Légifrance publication method that resolves French ELI references, so French legal bases
    can be fetched and linked.
 3. OpenFisca and Catala as implemented methods: read a variable or a program from its repository
@@ -336,8 +407,8 @@ For the registry team:
 
 For the CPRMV maintainers:
 
-- Is a catalogue or listing endpoint within the API's intended scope, or does that belong to a
-  register or portal?
+- How large a page, and in what order, should a paged rule set come? Should the total be part of
+  the rule set (a count) or of the answer (a header)?
 - Are the 0.4.4 French methods (OpenFisca, Catala, Légifrance) still due in December, and which
   first?
 - Should CPRMV ever describe the inputs and outputs of an executable rule set, or does that stay
