@@ -2,6 +2,10 @@
 import { routes } from '@datagouv/algos-web/routes'
 
 const { siteName } = useAppConfig()
+const messages = useMessages()
+const localePath = useLocalePath()
+const localized = useLocalizedText()
+const languages = useLanguageLinks()
 </script>
 
 <template>
@@ -9,15 +13,35 @@ const { siteName } = useAppConfig()
     class="skip-link"
     href="#content"
   >
-    Accéder au contenu
+    {{ messages.site.skipToContent }}
   </a>
   <header class="site-header">
     <NuxtLink
       class="site-name"
-      :to="routes.catalogue"
+      :to="localePath(routes.catalogue)"
     >
-      {{ siteName }}
+      {{ localized(siteName) }}
     </NuxtLink>
+    <nav
+      class="site-languages"
+      :aria-label="messages.site.languageNavigation"
+    >
+      <ul class="site-languages-list">
+        <li
+          v-for="language in languages"
+          :key="language.locale"
+        >
+          <NuxtLink
+            :to="language.to"
+            :hreflang="language.locale"
+            :lang="language.locale"
+            :aria-current="language.current ? 'true' : undefined"
+          >
+            {{ language.label }}
+          </NuxtLink>
+        </li>
+      </ul>
+    </nav>
   </header>
   <main
     id="content"
@@ -43,6 +67,11 @@ const { siteName } = useAppConfig()
 }
 
 .site-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: baseline;
+  justify-content: space-between;
   padding: var(--space-2) max(var(--space-2), (100% - var(--width-page)) / 2);
   border-bottom: 1px solid var(--color-border);
 }
@@ -51,6 +80,21 @@ const { siteName } = useAppConfig()
   color: var(--color-text);
   font-size: var(--font-size-large);
   font-weight: 700;
+  text-decoration: none;
+}
+
+.site-languages-list {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-small);
+}
+
+.site-languages-list [aria-current] {
+  color: var(--color-text);
+  font-weight: 600;
   text-decoration: none;
 }
 </style>

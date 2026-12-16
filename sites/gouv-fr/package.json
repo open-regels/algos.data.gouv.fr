@@ -6,6 +6,7 @@
   "main": "./nuxt.config.ts",
   "files": [
     "app",
+    "i18n",
     "nuxt.config.ts",
     "routes.ts",
     "shared"

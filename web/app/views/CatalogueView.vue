@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import type { UiListCriteria } from '../../shared/types/ui'
 
-const SEARCH_FIELD = { label: 'Rechercher', placeholder: 'Mot-clé, organisme…' }
+const locale = useLocale()
+const messages = useMessages()
 
-const EMPTY_LIST = {
-  title: 'Aucune règle ne correspond',
-  text: 'Élargissez les filtres ou effacez la recherche pour retrouver l\'ensemble du catalogue.',
-}
-
-const { data: catalogue, error } = await useFetch('/api/records')
+const { data: catalogue, error } = await useFetch('/api/records', {
+  query: { locale },
+})
 if (error.value || !catalogue.value) {
   throw createError({ ...error.value, fatal: true })
 }
@@ -24,7 +22,7 @@ const allCards = computed(() => catalogue.value?.cards ?? [])
 const criteria = ref<UiListCriteria>(readCriteria({}, allFilters.value, sorts.value))
 const cards = computed(() => selectCards(allCards.value, criteria.value))
 const filters = computed(() => countOptions(allFilters.value, allCards.value, criteria.value))
-const active = computed(() => activeFilters(criteria.value, allFilters.value, search => `« ${search} »`))
+const active = computed(() => activeFilters(criteria.value, allFilters.value, messages.value.catalogue.searchTag))
 
 // the generated page has no query: the address is read once the page is mounted, then follows the criteria
 onMounted(() => {
@@ -55,9 +53,9 @@ function clearAll() {
       <UiFilters
         v-model="criteria.selection"
         v-model:search="criteria.search"
-        label="Filtrer les règles"
+        :label="messages.catalogue.filters"
         :filters="filters"
-        :search-field="SEARCH_FIELD"
+        :search-field="messages.catalogue.search"
         :active-count="active.length"
         @clear="clearAll"
       />
@@ -65,15 +63,15 @@ function clearAll() {
     <UiListToolbar
       v-model:sort="criteria.sort"
       :count="cards.length"
-      :count-label="cards.length > 1 ? 'règles' : 'règle'"
-      sort-label="Trier par"
+      :count-label="messages.catalogue.count(cards.length)"
+      :sort-label="messages.catalogue.sortLabel"
       :sorts="sorts"
       :active="active"
       @remove="name => criteria = clearFilter(criteria, name)"
     />
     <UiCardList
       :cards="cards"
-      :empty="EMPTY_LIST"
+      :empty="messages.catalogue.empty"
     />
   </UiListPage>
 </template>

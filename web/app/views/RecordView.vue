@@ -2,7 +2,11 @@
 import { recordApiPath } from '../../routes'
 
 const route = useRoute()
-const { data: detail, error } = await useFetch(recordApiPath(String(route.params.identifier)))
+const locale = useLocale()
+const messages = useMessages()
+const { data: detail, error } = await useFetch(recordApiPath(String(route.params.identifier)), {
+  query: { locale },
+})
 if (error.value || !detail.value) {
   throw createError({ ...error.value, fatal: true })
 }
@@ -18,36 +22,36 @@ useHead({ title: detail.value.title })
       :details="detail.details"
       :badges="detail.badges"
     >
-      <UiSection title="Ce que fait cet algorithme">
+      <UiSection :title="messages.record.description">
         <p>{{ detail.description }}</p>
       </UiSection>
       <UiSection
         v-if="detail.inputs.length > 0"
-        title="Entrées"
+        :title="messages.record.inputs"
       >
         <UiFieldList :fields="detail.inputs" />
       </UiSection>
       <UiSection
         v-if="detail.sampleInput"
-        title="Exemple d'entrées"
+        :title="messages.record.sampleInput"
       >
         <!-- the generated page holds the coloured code: the highlighter loads only when the page is rendered in the browser -->
         <LazyUiCodeBlock
           hydrate-never
           :code="detail.sampleInput"
           language="json"
-          label="Exemple d'entrées, en JSON"
+          :label="messages.record.sampleInputCode"
         />
       </UiSection>
       <UiSection
         v-if="detail.outputs.length > 0"
-        title="Sorties"
+        :title="messages.record.outputs"
       >
         <UiFieldList :fields="detail.outputs" />
       </UiSection>
       <UiSection
         v-if="detail.legalResources.length > 0"
-        title="Base légale"
+        :title="messages.record.legalBasis"
       >
         <ul>
           <li
@@ -61,7 +65,7 @@ useHead({ title: detail.value.title })
       </UiSection>
       <template #aside>
         <UiDefinitionList
-          title="Informations"
+          :title="messages.record.summary"
           :definitions="detail.summary"
         />
       </template>

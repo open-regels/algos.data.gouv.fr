@@ -1,75 +1,74 @@
 <script setup lang="ts">
-import { optionalGatheredProperties, requiredGatheredProperties } from '@datagouv/algos-web/catalogue/gather'
+import { gatheredProperties } from '@datagouv/algos-web/catalogue/gather'
 import { catalogueBreadcrumb } from '@datagouv/algos-web/catalogue/record'
+import { REFERENCE_MESSAGES } from '../../i18n/reference'
 import { routeTitles } from '../../routes'
 
-const title = routeTitles.reference
-const lead = 'Rendez vos règles de calcul visibles, réutilisables et compréhensibles par tous.'
+const locale = useLocale()
+const title = computed(() => routeTitles.reference[locale.value])
+const texts = computed(() => REFERENCE_MESSAGES[locale.value])
+const properties = computed(() => gatheredProperties(locale.value))
+const breadcrumb = computed(() => catalogueBreadcrumb(title.value, locale.value))
 
 useHead({ title })
-
-const breadcrumb = catalogueBreadcrumb(title)
 </script>
 
 <template>
   <UiPageHeader
     :title="title"
-    :lead="lead"
+    :lead="texts.lead"
     :breadcrumb="breadcrumb"
   />
   <UiPageBody>
     <section>
-      <h2>Pourquoi référencer votre algorithme ?</h2>
+      <h2>{{ texts.why.title }}</h2>
       <ul class="fr-mb-0">
-        <li>
-          <strong>Expliciter vos décisions</strong> : Vos usagers voient comment un montant ou un droit est calculé, et à partir de quel texte de loi.
-        </li>
-        <li>
-          <strong>Éviter les doubles emplois</strong> : Les autres administrations réutilisent votre règle officielle, plutôt que de la recoder de leur côté.
-        </li>
-        <li>
-          <strong>Garder le fil</strong> : Le catalogue relie votre règle à sa version, à son code source et à sa base légale.
+        <li
+          v-for="reason in texts.why.reasons"
+          :key="reason.term"
+        >
+          <strong>{{ reason.term }}</strong> : {{ reason.text }}
         </li>
       </ul>
     </section>
     <section class="fr-mt-8w">
-      <h2>Comment référencer votre règle ?</h2>
+      <h2>{{ texts.how.title }}</h2>
       <ol class="fr-mb-0">
         <li>
-          Réunissez les informations décrites ci-dessous.
+          {{ texts.how.gather }}
         </li>
         <li>
-          Ajoutez la fiche de votre règle sur le <a href="https://github.com/datagouv/algos.data.gouv.fr/">dépôt GitHub du catalogue</a>, ou contactez l’équipe : elle remplira la fiche avec vous.
+          {{ texts.how.add.before }}<a href="https://github.com/datagouv/algos.data.gouv.fr/">{{ texts.how.add.link }}</a>{{ texts.how.add.after }}
         </li>
         <li>
-          L’équipe vérifie la fiche, puis votre règle paraît dans le catalogue.
+          {{ texts.how.review }}
         </li>
       </ol>
     </section>
     <section class="fr-mt-8w">
-      <h2>Les informations à réunir</h2>
-      <h3>Champs obligatoires</h3>
+      <h2>{{ texts.information.title }}</h2>
+      <h3>{{ texts.information.required }}</h3>
       <div class="fr-table fr-table--bordered fr-table--no-caption">
         <table>
           <caption>
-            Les champs obligatoires pour référencer une règle
+            {{ texts.information.requiredCaption }}
           </caption>
           <thead>
             <tr>
               <th scope="col">
-                Information
+                {{ texts.information.columns.property }}
               </th>
               <th scope="col">
-                Qu’y mettre ?
+                {{ texts.information.columns.description }}
               </th>
               <th scope="col">
-                Format
+                {{ texts.information.columns.format }}
               </th>
             </tr>
           </thead>
           <tbody>
             <tr
-              v-for="property in requiredGatheredProperties"
+              v-for="property in properties.required"
               :key="property.property"
             >
               <th scope="row">
@@ -97,29 +96,29 @@ const breadcrumb = catalogueBreadcrumb(title)
         </table>
       </div>
       <h3 class="fr-mt-4w">
-        Champs optionnels
+        {{ texts.information.optional }}
       </h3>
       <div class="fr-table fr-table--bordered fr-table--no-caption">
         <table>
           <caption>
-            Les champs optionnels pour référencer une règle
+            {{ texts.information.optionalCaption }}
           </caption>
           <thead>
             <tr>
               <th scope="col">
-                Information
+                {{ texts.information.columns.property }}
               </th>
               <th scope="col">
-                Qu’y mettre ?
+                {{ texts.information.columns.description }}
               </th>
               <th scope="col">
-                Format
+                {{ texts.information.columns.format }}
               </th>
             </tr>
           </thead>
           <tbody>
             <tr
-              v-for="property in optionalGatheredProperties"
+              v-for="property in properties.optional"
               :key="property.property"
             >
               <th scope="row">
@@ -149,15 +148,14 @@ const breadcrumb = catalogueBreadcrumb(title)
     </section>
     <div class="fr-callout">
       <p class="fr-callout__title fr-h4">
-        Une question ?
+        {{ texts.question.title }}
       </p>
       <p class="fr-callout__text fr-mb-0">
-        L’équipe du catalogue vous accompagne pour remplir la fiche :
-        <a
+        {{ texts.question.text }}<a
           href="https://github.com/datagouv/algos.data.gouv.fr"
           target="_blank"
           rel="noopener noreferrer"
-        >écrivez-nous sur GitHub</a>.
+        >{{ texts.question.link }}</a>.
       </p>
     </div>
   </UiPageBody>

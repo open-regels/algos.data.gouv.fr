@@ -299,3 +299,46 @@ describe('toRecordDetail', () => {
     ])
   })
 })
+
+describe('in Dutch', () => {
+  it('links the card to the Dutch page of the record, and gives its labels in Dutch, its title and description in French', () => {
+    expect(toRecordCard(exampleRecord, 'nl')).toMatchObject({
+      title: 'Calcul de l\'aide à la scolarité',
+      to: '/nl/regles/prestagri-aide-scolarite',
+      tags: [
+        { label: 'Solidariteit', icon: 'heart' },
+      ],
+      features: [
+        { label: 'Broncode', icon: 'code' },
+      ],
+      badges: [
+        { qualifier: 'code', label: 'open', tone: 'success' },
+        { qualifier: 'rekenmotor', label: 'Catala', tone: 'neutral' },
+      ],
+    })
+  })
+
+  it('gives the catalogue its Dutch title, filters and sorts, with the same filter names and values as in French', () => {
+    const records = [
+      exampleRecord,
+      { ...exampleRecord, 'dct:identifier': 'pass-culture', 'cv:thematicArea': 'culture' as const },
+    ]
+    const french = toCataloguePage(records)
+    const dutch = toCataloguePage(records, 'nl')
+    expect(dutch.title).toBe('Catalogus van publieke algoritmen')
+    expect(dutch.sorts.map(sort => sort.label)).toEqual(['Recent bijgewerkt', 'Alfabetische volgorde'])
+    expect(dutch.filters.map(filter => filter.label)).toEqual(['Domein'])
+    expect(dutch.filters.map(filter => filter.name)).toEqual(french.filters.map(filter => filter.name))
+    expect(dutch.cards.map(card => card.values)).toEqual(french.cards.map(card => card.values))
+  })
+
+  it('leads back to the Dutch catalogue, and writes the summary and its dates in Dutch', () => {
+    const detail = toRecordDetail({ ...exampleRecord, 'cprmv:validFrom': '2026-01-01', 'cprmv:validUntil': '2026-12-31' }, 'nl')
+    expect(detail.breadcrumb.links).toEqual([
+      { label: 'Catalogus van publieke algoritmen', to: '/nl' },
+    ])
+    expect(detail.summary.find(definition => definition.term === 'Geldigheid')?.values).toEqual([
+      { label: 'Van 1 januari 2026 tot en met 31 december 2026' },
+    ])
+  })
+})

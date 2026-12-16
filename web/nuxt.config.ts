@@ -5,6 +5,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-10-01',
   app: {
     head: {
+      // the language of the default locale (i18n/locales.ts); plugins/site-name.ts sets the language of each page
       htmlAttrs: { lang: 'fr' },
     },
   },
@@ -13,9 +14,9 @@ export default defineNuxtConfig({
     tsConfig: {
       vueCompilerOptions: { checkUnknownComponents: true },
     },
-    // the shared project declares no Vue auto-import, so nuxt typecheck rejects a Vue global in the catalogue and the calculation
+    // the shared project declares no Vue auto-import, so nuxt typecheck rejects a Vue global in the catalogue, the calculation and the messages
     sharedTsConfig: {
-      include: ['catalogue', 'calculation'].map(dir => fileURLToPath(new URL(`${dir}/**/*`, import.meta.url))),
+      include: ['catalogue', 'calculation', 'i18n'].map(dir => fileURLToPath(new URL(`${dir}/**/*`, import.meta.url))),
     },
   },
   // enable vue-router without scanning app/pages: modules/view-routes.ts adds the routes of each layer

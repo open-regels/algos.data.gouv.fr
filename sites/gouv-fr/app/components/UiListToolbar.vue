@@ -5,6 +5,7 @@ defineProps<UiListToolbarProps>()
 const emit = defineEmits<{ remove: [name: string] }>()
 const sort = defineModel<string>('sort', { required: true })
 const id = useId()
+const messages = useMessages()
 </script>
 
 <template>
@@ -28,7 +29,7 @@ const id = useId()
           <button
             type="button"
             class="fr-tag fr-tag--dismiss fr-tag--sm"
-            :aria-label="`Retirer le filtre ${filter.label}`"
+            :aria-label="messages.filters.remove(filter.label)"
             @click="emit('remove', filter.name)"
           >
             {{ filter.label }}

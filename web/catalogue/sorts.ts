@@ -1,7 +1,13 @@
 import type { RegistryRecord } from '@datagouv/algos-core'
+import type { Locale } from '../i18n/locales'
 import type { UiSortOption } from '../shared/types/ui'
+import { DEFAULT_LOCALE } from '../i18n/locales'
+import { messagesOf } from '../i18n/messages'
 
-interface Sort extends UiSortOption {
+type SortValue = 'recent' | 'alpha'
+
+interface Sort {
+  value: SortValue
   compare: (a: RegistryRecord, b: RegistryRecord) => number
 }
 
@@ -9,18 +15,20 @@ interface Sort extends UiSortOption {
 const SORTS: Sort[] = [
   {
     value: 'recent',
-    label: 'Mise à jour récente',
     // an empty text, for a record without date, comes before every date
     compare: (a, b) => compareTexts(lastChange(b) ?? '', lastChange(a) ?? ''),
   },
   {
     value: 'alpha',
-    label: 'Ordre alphabétique',
+    // the titles of the records are in French, whatever the language of the page
     compare: (a, b) => a['dct:title'].fr.localeCompare(b['dct:title'].fr, 'fr'),
   },
 ]
 
-export const SORT_OPTIONS: UiSortOption[] = SORTS.map(({ value, label }) => ({ value, label }))
+export function sortOptions(locale: Locale = DEFAULT_LOCALE): UiSortOption[] {
+  const { sorts } = messagesOf(locale)
+  return SORTS.map(({ value }) => ({ value, label: sorts[value] }))
+}
 
 // for each record, its position in the order of each sort
 export function toRanks(records: RegistryRecord[]): Record<string, number>[] {

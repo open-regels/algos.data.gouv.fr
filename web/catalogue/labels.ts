@@ -1,16 +1,8 @@
 import type { RegistryRecord } from '@datagouv/algos-core'
+import type { Messages } from '../i18n/messages'
 import type { UiBadge, UiIcon } from '../shared/types/ui'
 
-export const THEMATIC_AREA_LABELS: Record<RegistryRecord['cv:thematicArea'], string> = {
-  solidarity: 'Solidarité',
-  taxation: 'Fiscalité',
-  employment: 'Emploi',
-  retirement: 'Retraite',
-  housing: 'Logement',
-  culture: 'Culture',
-  health: 'Santé',
-  citizenship: 'Citoyenneté',
-}
+// the texts of these values are in the messages of each language (web/i18n); what follows is the same in every language
 
 export const THEMATIC_AREA_ICONS: Record<RegistryRecord['cv:thematicArea'], UiIcon> = {
   solidarity: 'heart',
@@ -23,51 +15,22 @@ export const THEMATIC_AREA_ICONS: Record<RegistryRecord['cv:thematicArea'], UiIc
   citizenship: 'government',
 }
 
-export const METHOD_LABELS: Record<RegistryRecord['cprmv:method'], string> = {
-  publicodes: 'Publicodes',
-  openfisca: 'OpenFisca',
-  catala: 'Catala',
-  other: 'Autre moteur',
-}
-
-export const SOURCE_OPENNESS_LABELS: Record<RegistryRecord['source_openness'], string> = {
-  open: 'Code ouvert',
-  hybrid: 'Code partiellement ouvert',
-  closed: 'Code fermé',
-}
-
-// the value of a badge, read after its qualifier: « moteur Catala », « code ouvert »
-export const METHOD_BADGE_LABELS: Record<RegistryRecord['cprmv:method'], string> = {
-  ...METHOD_LABELS,
-  other: 'autre',
-}
-
-export const SOURCE_OPENNESS_BADGE_LABELS: Record<RegistryRecord['source_openness'], string> = {
-  open: 'ouvert',
-  hybrid: 'partiel',
-  closed: 'fermé',
-}
-
 export const SOURCE_OPENNESS_TONES: Record<RegistryRecord['source_openness'], UiBadge['tone']> = {
   open: 'success',
   hybrid: 'warning',
   closed: 'muted',
 }
 
-export const FACET_LABELS = {
-  'cv:thematicArea': { name: 'domaine', label: 'Domaine', allLabel: 'Tous les domaines' },
-  'cv:hasCompetentAuthority': { name: 'organisme', label: 'Organisme', allLabel: 'Tous les organismes' },
-  'cprmv:method': { name: 'moteur', label: 'Moteur de calcul', allLabel: 'Tous les moteurs' },
-  'source_openness': { name: 'code', label: 'Ouverture du code', allLabel: 'Tous les niveaux d\'ouverture' },
-}
+// the name of each filter in the address of the catalogue: one name for every language, so that an address keeps working in another one
+export const FACET_NAMES = {
+  'cv:thematicArea': 'domaine',
+  'cv:hasCompetentAuthority': 'organisme',
+  'cprmv:method': 'moteur',
+  'source_openness': 'code',
+} as const
 
-export type Facet = keyof typeof FACET_LABELS
+export type Facet = keyof typeof FACET_NAMES
 
-export const SCHEMA_TYPE_LABELS: Record<string, string> = {
-  string: 'texte',
-  number: 'nombre',
-  integer: 'nombre entier',
-  boolean: 'booléen',
-  object: 'objet',
-  array: 'liste',
+export function facetLabels(facet: Facet, messages: Messages): { name: string, label: string, allLabel: string } {
+  return { name: FACET_NAMES[facet], ...messages.labels.facets[facet] }
 }

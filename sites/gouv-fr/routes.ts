@@ -4,6 +4,10 @@ export const routes = {
 
 export type RouteName = keyof typeof routes
 
-export const routeTitles: Record<RouteName, string> = {
-  reference: 'Référencer un algorithme',
+// the title of each page, in every language of the site (web/i18n/locales.ts)
+export const routeTitles: Record<RouteName, { fr: string, nl: string }> = {
+  reference: {
+    fr: 'Référencer un algorithme',
+    nl: 'Een algoritme registreren',
+  },
 }

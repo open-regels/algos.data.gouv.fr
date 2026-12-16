@@ -1,10 +1,14 @@
 import type { RegistryRecord } from '@datagouv/algos-core'
+import type { Locale } from '../i18n/locales'
+import type { Messages } from '../i18n/messages'
 import type { UiBadge, UiBreadcrumbProps, UiCard, UiDefinition, UiDefinitionValue, UiField, UiFilter, UiFilterableCard, UiLabel, UiSortOption } from '../shared/types/ui'
+import { DEFAULT_LOCALE, localizePath } from '../i18n/locales'
+import { formatDate, formatShortDate, messagesOf } from '../i18n/messages'
 import { recordPath, routes } from '../routes'
 import { facetLabel, toFacetValues, toFilters } from './facets'
 import { toFields } from './fields'
-import { METHOD_BADGE_LABELS, SOURCE_OPENNESS_BADGE_LABELS, SOURCE_OPENNESS_TONES, THEMATIC_AREA_ICONS } from './labels'
-import { lastChange, SORT_OPTIONS, toRanks } from './sorts'
+import { SOURCE_OPENNESS_TONES, THEMATIC_AREA_ICONS } from './labels'
+import { lastChange, sortOptions, toRanks } from './sorts'
 
 export interface CataloguePage {
   title: string
@@ -32,79 +36,75 @@ export interface RecordDetail {
   summary: UiDefinition[]
 }
 
-const CATALOGUE_TITLE = 'Catalogue d\'algorithmes publics'
-
-const CATALOGUE_LEAD = 'Les règles de calcul des droits et des services publics, chacune décrite par une fiche.'
-
 const WEB_PROTOCOLS = new Set(['http:', 'https:'])
 
 // the address of a repository, without the .git suffix or the final slash that may follow it
 const GITHUB_REPOSITORY = /^https:\/\/github\.com\/[^/]+\/[^/]+?(?=(?:\.git)?\/?$)/
 
-const DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' })
-
-const SHORT_DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'UTC' })
-
-export function toRecordCard(record: RegistryRecord): UiCard {
+// the title and the description of a record are in French whatever the language of the page: the schema of contract asks for French only
+export function toRecordCard(record: RegistryRecord, locale: Locale = DEFAULT_LOCALE): UiCard {
+  const messages = messagesOf(locale)
   return {
     title: record['dct:title'].fr,
     description: record['dct:description'].fr,
-    to: recordPath(record['dct:identifier']),
+    to: localizePath(recordPath(record['dct:identifier']), locale),
     detail: record['cv:hasCompetentAuthority']['skos:prefLabel'],
     tags: [
       {
-        label: facetLabel(record, 'cv:thematicArea'),
+        label: facetLabel(record, 'cv:thematicArea', locale),
         icon: THEMATIC_AREA_ICONS[record['cv:thematicArea']],
       },
     ],
-    features: toFeatures(record),
-    badges: toBadges(record),
-    ...toNote(record),
+    features: toFeatures(record, messages),
+    badges: toBadges(record, messages),
+    ...toNote(record, locale),
   }
 }
 
-export function toCataloguePage(records: RegistryRecord[]): CataloguePage {
+export function toCataloguePage(records: RegistryRecord[], locale: Locale = DEFAULT_LOCALE): CataloguePage {
   const ranks = toRanks(records)
+  const { catalogue } = messagesOf(locale)
   return {
-    title: CATALOGUE_TITLE,
-    lead: CATALOGUE_LEAD,
-    filters: toFilters(records),
-    sorts: SORT_OPTIONS,
+    title: catalogue.title,
+    lead: catalogue.lead,
+    filters: toFilters(records, locale),
+    sorts: sortOptions(locale),
     cards: records.map((record, index) => ({
-      card: toRecordCard(record),
+      card: toRecordCard(record, locale),
       values: toFacetValues(record),
-      text: toSearchedText(record),
+      text: toSearchedText(record, locale),
       ranks: ranks[index],
     })),
   }
 }
 
-function toSearchedText(record: RegistryRecord): string {
+function toSearchedText(record: RegistryRecord, locale: Locale): string {
   return [
     record['dct:title'].fr,
     record['dct:description'].fr,
     record['cv:hasCompetentAuthority']['skos:prefLabel'],
-    facetLabel(record, 'cv:thematicArea'),
+    facetLabel(record, 'cv:thematicArea', locale),
     ...(record['dct:subject'] ?? []),
   ].join(' ')
 }
 
-export function toRecordDetail(record: RegistryRecord): RecordDetail {
+export function toRecordDetail(record: RegistryRecord, locale: Locale = DEFAULT_LOCALE): RecordDetail {
   const title = record['dct:title'].fr
+  const messages = messagesOf(locale)
   return {
     title,
-    breadcrumb: catalogueBreadcrumb(title),
+    breadcrumb: catalogueBreadcrumb(title, locale),
     details: [
       record['cv:hasCompetentAuthority']['skos:prefLabel'],
-      facetLabel(record, 'cv:thematicArea'),
+      facetLabel(record, 'cv:thematicArea', locale),
     ],
-    badges: toBadges(record),
+    badges: toBadges(record, messages),
     description: record['dct:description'].fr,
-    inputs: toFields(record.input_schema),
+    inputs: toFields(record.input_schema, locale),
     sampleInput: toSampleInput(record),
-    outputs: toFields(record.output_schema),
+    outputs: toFields(record.output_schema, locale),
     legalResources: (record['cprmv:isBasedOn'] ?? []).map(resource => externalLink(resource['schema:url'], resource['eli:title'])),
-    summary: toSummary(record),
+    summary: toSummary(record, locale),
   }
 }
 
@@ -115,36 +115,36 @@ function toSampleInput(record: RegistryRecord): string | null {
     : JSON.stringify(sample, null, 2)
 }
 
-function toBadges(record: RegistryRecord): UiBadge[] {
+function toBadges(record: RegistryRecord, { record: texts, labels }: Messages): UiBadge[] {
   return [
     {
-      qualifier: 'code',
-      label: SOURCE_OPENNESS_BADGE_LABELS[record.source_openness],
+      qualifier: texts.badges.openness,
+      label: labels.sourceOpennessBadges[record.source_openness],
       tone: SOURCE_OPENNESS_TONES[record.source_openness],
     },
     {
-      qualifier: 'moteur',
-      label: METHOD_BADGE_LABELS[record['cprmv:method']],
+      qualifier: texts.badges.method,
+      label: labels.methodBadges[record['cprmv:method']],
       tone: 'neutral',
     },
   ]
 }
 
-function toFeatures(record: RegistryRecord): UiLabel[] {
+function toFeatures(record: RegistryRecord, { record: { features: texts } }: Messages): UiLabel[] {
   const features: UiLabel[] = []
   if ((record.input_schema ?? record.output_schema ?? null) !== null) {
-    features.push({ label: 'Entrées et sorties', icon: 'exchange' })
+    features.push({ label: texts.fields, icon: 'exchange' })
   }
   if (record['dct:source'] !== null) {
-    features.push({ label: 'Code source', icon: 'code' })
+    features.push({ label: texts.source, icon: 'code' })
   }
   if ((record['cprmv:isBasedOn'] ?? []).length > 0) {
-    features.push({ label: 'Base légale', icon: 'scales' })
+    features.push({ label: texts.legalBasis, icon: 'scales' })
   }
   return features
 }
 
-function toNote(record: RegistryRecord): Pick<UiCard, 'note'> {
+function toNote(record: RegistryRecord, locale: Locale): Pick<UiCard, 'note'> {
   const date = lastChange(record)
   const parts = [
     /^\d/.test(record['schema:version'])
@@ -152,7 +152,7 @@ function toNote(record: RegistryRecord): Pick<UiCard, 'note'> {
       : null,
     date === null
       ? null
-      : `maj ${SHORT_DATE_FORMAT.format(new Date(date))}`,
+      : messagesOf(locale).record.updated(formatShortDate(date, locale)),
   ].filter(part => part !== null)
   return parts.length === 0
     ? {}
@@ -161,40 +161,41 @@ function toNote(record: RegistryRecord): Pick<UiCard, 'note'> {
       }
 }
 
-function toSummary(record: RegistryRecord): UiDefinition[] {
+function toSummary(record: RegistryRecord, locale: Locale): UiDefinition[] {
   const authority = record['cv:hasCompetentAuthority']
+  const { terms } = messagesOf(locale).record
   return [
     {
-      term: 'Autorité compétente',
+      term: terms.authority,
       values: [
         linkValue(authority['@id'], authority['skos:prefLabel']),
       ],
     },
     {
-      term: 'Identifiant',
+      term: terms.identifier,
       values: [
         { label: record['dct:identifier'], code: true },
       ],
     },
     {
-      term: 'Version',
+      term: terms.version,
       values: textValues(record['schema:version']),
     },
     {
-      term: 'Validité',
-      values: textValues(describeValidity(record['cprmv:validFrom'], record['cprmv:validUntil'])),
+      term: terms.validity,
+      values: textValues(describeValidity(record['cprmv:validFrom'], record['cprmv:validUntil'], locale)),
     },
     {
-      term: 'Code source',
+      term: terms.source,
       values: sourceValues(record['dct:source'], record.source_commit),
     },
     {
-      term: 'Thématiques',
+      term: terms.subjects,
       values: (record['dct:subject'] ?? []).flatMap(textValues),
     },
     {
-      term: 'Dernière mise à jour',
-      values: textValues(formatDate(lastChange(record))),
+      term: terms.lastChange,
+      values: textValues(formatOptionalDate(lastChange(record), locale)),
     },
   ].filter(definition => definition.values.length > 0)
 }
@@ -232,10 +233,13 @@ function commitValue(repository: string, commit: string): UiDefinitionValue {
     : { ...value, href: `${address}/tree/${encodeURIComponent(commit)}` }
 }
 
-export function catalogueBreadcrumb(current: string): UiBreadcrumbProps {
+export function catalogueBreadcrumb(current: string, locale: Locale = DEFAULT_LOCALE): UiBreadcrumbProps {
   return {
     links: [
-      { label: CATALOGUE_TITLE, to: routes.catalogue },
+      {
+        label: messagesOf(locale).catalogue.title,
+        to: localizePath(routes.catalogue, locale),
+      },
     ],
     current,
   }
@@ -256,22 +260,22 @@ function linkValue(url: string, label: string): UiDefinitionValue {
     : { label, href }
 }
 
-function describeValidity(from: string | null, to: string | null): string | null {
+function describeValidity(from: string | null, to: string | null, locale: Locale): string | null {
+  const { validity } = messagesOf(locale).record
   if (from && to) {
-    return `Du ${formatDate(from)} au ${formatDate(to)}`
+    return validity.between(formatDate(from, locale), formatDate(to, locale))
   }
   if (from) {
-    return `Depuis le ${formatDate(from)}`
+    return validity.from(formatDate(from, locale))
   }
   if (to) {
-    return `Jusqu'au ${formatDate(to)}`
+    return validity.until(formatDate(to, locale))
   }
   return null
 }
 
-function formatDate(date: string | null): string | null {
-  // Intl writes the first day of a month as « 1 », French typography writes « 1er »
+function formatOptionalDate(date: string | null, locale: Locale): string | null {
   return date === null
     ? null
-    : DATE_FORMAT.format(new Date(date)).replace(/^1 /, '1er ')
+    : formatDate(date, locale)
 }
