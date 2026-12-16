@@ -8,6 +8,7 @@ const selection = defineModel<UiFilterSelection>({ required: true })
 const search = defineModel<string>('search', { default: '' })
 const id = useId()
 const open = ref(false)
+const messages = useMessages()
 
 function choose(name: string, value: string) {
   selection.value = { ...selection.value, [name]: value }
@@ -26,13 +27,13 @@ function choose(name: string, value: string) {
       :aria-controls="`${id}-filters`"
       @click="open = !open"
     >
-      {{ open ? 'Masquer les filtres' : 'Afficher les filtres' }}
+      {{ open ? messages.filters.hide : messages.filters.show }}
       <span
         v-if="activeCount"
         class="fr-badge fr-badge--sm fr-badge--blue-cumulus fr-ml-1w"
       >
         {{ activeCount }}
-        <span class="fr-sr-only">{{ activeCount > 1 ? 'filtres actifs' : 'filtre actif' }}</span>
+        <span class="fr-sr-only">{{ messages.filters.active(activeCount) }}</span>
       </span>
     </button>
     <div
@@ -61,15 +62,15 @@ function choose(name: string, value: string) {
           <button
             type="button"
             class="fr-btn"
-            title="Rechercher"
+            :title="messages.filters.search"
           >
-            Rechercher
+            {{ messages.filters.search }}
           </button>
         </div>
       </div>
       <div class="filters-refine">
         <p class="filters-refine-title">
-          Affiner
+          {{ messages.filters.refine }}
         </p>
         <button
           v-if="activeCount"
@@ -77,7 +78,7 @@ function choose(name: string, value: string) {
           class="fr-link fr-link--sm"
           @click="emit('clear')"
         >
-          Tout effacer ({{ activeCount }})
+          {{ messages.filters.clearAll(activeCount) }}
         </button>
       </div>
       <!-- DsfrRadioButtonSet forwards its model to its options prop only, so each button of the slot is bound here -->

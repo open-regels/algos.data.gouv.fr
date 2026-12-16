@@ -23,3 +23,17 @@ it('leaves out a named output that the service did not return', () => {
     },
   }, {})).toEqual([])
 })
+
+it('formats the outputs in the language asked for', () => {
+  const outputSchema = {
+    properties: {
+      eligible: { title: 'Peut voter' },
+      amount: { title: 'Quotient familial' },
+    },
+  }
+
+  expect(presentResults(outputSchema, { amount: 1666.67, eligible: false }, 'nl')).toEqual([
+    { label: 'Peut voter', value: 'Nee' },
+    { label: 'Quotient familial', value: '1.666,67' },
+  ])
+})

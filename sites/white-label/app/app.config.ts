@@ -1,3 +1,6 @@
 export default defineAppConfig({
-  siteName: 'Registre des règles',
+  siteName: {
+    fr: 'Registre des règles',
+    nl: 'Regelregister',
+  },
 })

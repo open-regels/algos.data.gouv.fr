@@ -4,16 +4,22 @@ import type { CalculationErrorKind, CallContract } from '@datagouv/algos-web/cal
 import type { JsonSchema } from '@jsonforms/core'
 import { presentResults } from '@datagouv/algos-web/calculation/results'
 import { CalculationError, executeRule, fetchCallContract } from '@datagouv/algos-web/calculation/service'
+import { toLocale } from '@datagouv/algos-web/i18n/locales'
+import { messagesOf } from '@datagouv/algos-web/i18n/messages'
 import { DsfrAlert, DsfrButton } from '@gouvminint/vue-dsfr'
 import { JsonForms } from '@jsonforms/vue'
 import { createAjv2020, dsfrI18n, dsfrRenderers } from '@shallowred/formulaires-vue-dsfr'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 const props = defineProps<{
   // identifier of the record, which is also the identifier of the rule in the calculation service
   rule: string
   service: string
+  // the language of the form, as a locale of the site (fr, nl); the element runs outside the site, so it does not read the address of the page
+  locale?: string
 }>()
+
+const messages = computed(() => messagesOf(toLocale(props.locale)))
 
 const contract = ref<CallContract | null>(null)
 const unavailable = ref(false)
@@ -37,12 +43,6 @@ function onChange(event: { data: Record<string, unknown>, errors?: unknown[] }) 
   invalid.value = (event.errors?.length ?? 0) > 0
 }
 
-const EXECUTION_ERRORS: Record<CalculationErrorKind, string> = {
-  refused: 'Le service de calcul a refusé ces informations. Vérifiez-les puis relancez le calcul.',
-  failed: 'La règle ne donne pas de résultat pour ces informations.',
-  unavailable: 'Le service qui exécute cette règle ne répond pas. Réessayez plus tard.',
-}
-
 const results = ref<CalculationResult[] | null>(null)
 const executionError = ref<string | null>(null)
 const pending = ref(false)
@@ -56,13 +56,14 @@ async function execute() {
   executionError.value = null
   try {
     const output = await executeRule(props.service, props.rule, answers.value)
-    results.value = presentResults(contract.value.outputSchema, output)
+    results.value = presentResults(contract.value.outputSchema, output, toLocale(props.locale))
   }
   catch (error) {
     results.value = null
-    executionError.value = EXECUTION_ERRORS[error instanceof CalculationError
+    const kind: CalculationErrorKind = error instanceof CalculationError
       ? error.kind
-      : 'unavailable']
+      : 'unavailable'
+    executionError.value = messages.value.calculation.errors[kind]
   }
   finally {
     pending.value = false
@@ -75,8 +76,8 @@ async function execute() {
     <DsfrAlert
       v-if="unavailable"
       type="error"
-      title="Service de calcul indisponible"
-      :description="EXECUTION_ERRORS.unavailable"
+      :title="messages.calculation.unavailableTitle"
+      :description="messages.calculation.errors.unavailable"
     />
     <form
       v-else-if="contract"
@@ -95,7 +96,7 @@ async function execute() {
       <div class="fr-mt-4w">
         <DsfrButton
           type="submit"
-          label="Calculer"
+          :label="messages.calculation.submit"
           :disabled="pending"
         />
       </div>
@@ -107,7 +108,7 @@ async function execute() {
         class="fr-callout fr-mt-4w"
       >
         <h3 class="fr-callout__title">
-          Résultat
+          {{ messages.calculation.result }}
         </h3>
         <dl class="fr-callout__text">
           <template
@@ -127,7 +128,7 @@ async function execute() {
       alert
       class="fr-mt-4w"
       type="error"
-      title="Le calcul n'a pas abouti"
+      :title="messages.calculation.failedTitle"
       :description="executionError"
     />
   </div>

@@ -7,6 +7,7 @@ const selection = defineModel<UiFilterSelection>({ required: true })
 const search = defineModel<string>('search', { default: '' })
 const id = useId()
 const open = ref(false)
+const messages = useMessages()
 
 function choose(name: string, value: string) {
   selection.value = { ...selection.value, [name]: value }
@@ -25,9 +26,9 @@ function choose(name: string, value: string) {
       :aria-controls="`${id}-filters`"
       @click="open = !open"
     >
-      {{ open ? 'Masquer les filtres' : 'Afficher les filtres' }}
+      {{ open ? messages.filters.hide : messages.filters.show }}
       <span v-if="activeCount">
-        ({{ activeCount }}<span class="visually-hidden"> {{ activeCount > 1 ? 'filtres actifs' : 'filtre actif' }}</span>)
+        ({{ activeCount }}<span class="visually-hidden"> {{ messages.filters.active(activeCount) }}</span>)
       </span>
     </button>
     <div
@@ -56,7 +57,7 @@ function choose(name: string, value: string) {
       </div>
       <div class="filters-refine">
         <p class="filters-refine-title">
-          Affiner
+          {{ messages.filters.refine }}
         </p>
         <button
           v-if="activeCount"
@@ -64,7 +65,7 @@ function choose(name: string, value: string) {
           class="filters-clear"
           @click="emit('clear')"
         >
-          Tout effacer ({{ activeCount }})
+          {{ messages.filters.clearAll(activeCount) }}
         </button>
       </div>
       <fieldset

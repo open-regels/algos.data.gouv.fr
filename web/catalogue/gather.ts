@@ -1,6 +1,9 @@
 import type { SchemaProperty } from '@datagouv/algos-core'
+import type { Locale } from '../i18n/locales'
+import type { Messages } from '../i18n/messages'
 import { SCHEMA_PROPERTIES } from '@datagouv/algos-core'
-import { METHOD_LABELS, SOURCE_OPENNESS_LABELS, THEMATIC_AREA_LABELS } from './labels'
+import { DEFAULT_LOCALE } from '../i18n/locales'
+import { messagesOf } from '../i18n/messages'
 
 export interface GatheredProperty {
   property: string
@@ -9,37 +12,41 @@ export interface GatheredProperty {
   formatValues?: string[]
 }
 
-const ENUM_LABELS: Record<string, Record<string, string>> = {
-  'cv:thematicArea': THEMATIC_AREA_LABELS,
-  'cprmv:method': METHOD_LABELS,
-  'source_openness': SOURCE_OPENNESS_LABELS,
+function enumLabels(property: string, { labels }: Messages): Record<string, string> {
+  const byProperty: Record<string, Record<string, string>> = {
+    'cv:thematicArea': labels.thematicAreas,
+    'cprmv:method': labels.methods,
+    'source_openness': labels.sourceOpenness,
+  }
+  return byProperty[property] ?? {}
 }
 
-const FORMAT_LABELS: Record<Exclude<SchemaProperty['format'], { kind: 'enum' }>['kind'], string> = {
-  uri: 'adresse web (URL)',
-  date: 'date',
-  text: 'texte',
-  object: 'objet',
-  list: 'liste',
-}
-
-export function toGatheredProperty({ property, description, format }: SchemaProperty): GatheredProperty {
+// the description comes from the schema of contract, in French whatever the language of the page
+export function toGatheredProperty({ property, description, format }: SchemaProperty, locale: Locale = DEFAULT_LOCALE): GatheredProperty {
+  const messages = messagesOf(locale)
   if (format.kind === 'enum') {
-    const labels = ENUM_LABELS[property] ?? {}
+    const labels = enumLabels(property, messages)
     return {
       property,
       description,
-      format: 'choix parmi',
+      format: messages.labels.formats.enum,
       formatValues: format.values.map(value => labels[value] ?? value),
     }
   }
-  return { property, description, format: FORMAT_LABELS[format.kind] }
+  return { property, description, format: messages.labels.formats[format.kind] }
 }
 
-export const requiredGatheredProperties: GatheredProperty[] = SCHEMA_PROPERTIES
-  .filter(schemaProperty => schemaProperty.required)
-  .map(toGatheredProperty)
+export function gatheredProperties(locale: Locale = DEFAULT_LOCALE): { required: GatheredProperty[], optional: GatheredProperty[] } {
+  return {
+    required: SCHEMA_PROPERTIES
+      .filter(schemaProperty => schemaProperty.required)
+      .map(schemaProperty => toGatheredProperty(schemaProperty, locale)),
+    optional: SCHEMA_PROPERTIES
+      .filter(schemaProperty => !schemaProperty.required)
+      .map(schemaProperty => toGatheredProperty(schemaProperty, locale)),
+  }
+}
 
-export const optionalGatheredProperties: GatheredProperty[] = SCHEMA_PROPERTIES
-  .filter(schemaProperty => !schemaProperty.required)
-  .map(toGatheredProperty)
+export const requiredGatheredProperties: GatheredProperty[] = gatheredProperties().required
+
+export const optionalGatheredProperties: GatheredProperty[] = gatheredProperties().optional

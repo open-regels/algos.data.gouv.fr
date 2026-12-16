@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { routes } from '../routes.ts'
-import { readLayerPages } from './view-routes.ts'
+import { localizePages, readLayerPages } from './view-routes.ts'
 
 function layer(path: string) {
   const root = fileURLToPath(new URL(path, import.meta.url))
@@ -40,5 +40,40 @@ describe('readLayerPages', () => {
       site('no-routes'),
       web,
     ])).rejects.toThrow(/no-routes\/routes\.ts exports no routes/)
+  })
+})
+
+describe('localizePages', () => {
+  it('serves each page in every language: the default one at its address, any other under its prefix, by the same view', () => {
+    const pages = localizePages([
+      { name: 'catalogue', path: '/', file: 'CatalogueView.vue' },
+      { name: 'record', path: '/regles/:identifier', file: 'RecordView.vue' },
+    ])
+    expect(pages).toEqual([
+      {
+        name: 'catalogue',
+        path: '/',
+        file: 'CatalogueView.vue',
+        meta: { locale: 'fr' },
+      },
+      {
+        name: 'record',
+        path: '/regles/:identifier',
+        file: 'RecordView.vue',
+        meta: { locale: 'fr' },
+      },
+      {
+        name: 'catalogue___nl',
+        path: '/nl',
+        file: 'CatalogueView.vue',
+        meta: { locale: 'nl' },
+      },
+      {
+        name: 'record___nl',
+        path: '/nl/regles/:identifier',
+        file: 'RecordView.vue',
+        meta: { locale: 'nl' },
+      },
+    ])
   })
 })

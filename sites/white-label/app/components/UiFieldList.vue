@@ -2,6 +2,7 @@
 import type { UiFieldListProps } from '@datagouv/algos-web/shared/types/ui'
 
 defineProps<UiFieldListProps>()
+const messages = useMessages()
 </script>
 
 <template>
@@ -21,7 +22,7 @@ defineProps<UiFieldListProps>()
         <span
           v-if="field.required"
           class="field-mention"
-        >obligatoire</span>
+        >{{ messages.fields.required }}</span>
       </p>
       <p
         v-if="field.description"
@@ -33,7 +34,7 @@ defineProps<UiFieldListProps>()
         v-if="field.choices.length > 0"
         class="field-heading field-text"
       >
-        Valeurs possibles :
+        {{ messages.fields.choices }}
         <code
           v-for="choice in field.choices"
           :key="choice"

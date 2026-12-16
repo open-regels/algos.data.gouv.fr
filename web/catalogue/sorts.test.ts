@@ -1,7 +1,7 @@
 import type { RegistryRecord } from '@datagouv/algos-core'
 import { describe, expect, it } from 'vitest'
 import { exampleRecord } from './fixtures/record.ts'
-import { SORT_OPTIONS, toRanks } from './sorts.ts'
+import { sortOptions, toRanks } from './sorts.ts'
 
 function record(title: string, dates: Partial<Pick<RegistryRecord, 'dct:created' | 'dct:modified'>> = {}): RegistryRecord {
   return {
@@ -22,7 +22,7 @@ function order(records: RegistryRecord[], sort: string): string[] {
 
 describe('toRanks', () => {
   it('offers the most recent change first, as the default sort, then the alphabetical order', () => {
-    expect(SORT_OPTIONS.map(({ value }) => value)).toEqual(['recent', 'alpha'])
+    expect(sortOptions().map(({ value }) => value)).toEqual(['recent', 'alpha'])
   })
 
   it('ranks a record changed later before a record changed earlier, the creation standing for a missing change, and a record without date last', () => {

@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { defineNuxtModule, extendPages, getLayerDirectories } from 'nuxt/kit'
+import { DEFAULT_LOCALE, LOCALES, localizePath } from '../i18n/locales'
 
 interface LayerRoutes {
   source: string
@@ -12,11 +13,19 @@ interface LayerRoutes {
 
 export default defineNuxtModule({
   meta: { name: 'view-routes' },
-  async setup() {
-    const pages = await readLayerPages(getLayerDirectories())
+  async setup(_options, nuxt) {
+    const pages = localizePages(await readLayerPages(getLayerDirectories()))
     extendPages((existing) => {
       existing.push(...pages)
     })
+    // the crawler of the generation starts from the home page, and the language selector of a site may be buttons: each language gets its own starting points
+    nuxt.options.nitro.prerender = {
+      ...nuxt.options.nitro.prerender,
+      routes: [
+        ...nuxt.options.nitro.prerender?.routes ?? [],
+        ...pages.filter(page => page.meta?.locale !== DEFAULT_LOCALE && !page.path.includes(':')).map(page => page.path),
+      ],
+    }
   },
 })
 
@@ -38,6 +47,21 @@ async function readLayerRoutes(directories: { root: string, app: string }[]): Pr
     }
   }
   return layers
+}
+
+// each page in every language: the default one at the declared address, the others under their prefix, with the same view
+export function localizePages(pages: NuxtPage[]): NuxtPage[] {
+  return LOCALES.flatMap(locale => pages.map(page => locale === DEFAULT_LOCALE
+    ? {
+        ...page,
+        meta: { ...page.meta, locale },
+      }
+    : {
+        ...page,
+        name: `${String(page.name)}___${locale}`,
+        path: localizePath(page.path, locale),
+        meta: { ...page.meta, locale },
+      }))
 }
 
 function toPages(layers: LayerRoutes[]): NuxtPage[] {

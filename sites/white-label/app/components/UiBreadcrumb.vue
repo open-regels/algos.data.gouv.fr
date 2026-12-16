@@ -2,12 +2,13 @@
 import type { UiBreadcrumbProps } from '@datagouv/algos-web/shared/types/ui'
 
 defineProps<UiBreadcrumbProps>()
+const messages = useMessages()
 </script>
 
 <template>
   <nav
     class="breadcrumb"
-    aria-label="Vous êtes ici :"
+    :aria-label="messages.site.breadcrumb"
   >
     <ol class="breadcrumb-list">
       <li

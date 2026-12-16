@@ -1,25 +1,29 @@
 import type { RegistryRecord } from '@datagouv/algos-core'
+import type { Locale } from '../i18n/locales'
 import type { UiField } from '../shared/types/ui'
-import { SCHEMA_TYPE_LABELS } from './labels'
+import { DEFAULT_LOCALE } from '../i18n/locales'
+import { messagesOf } from '../i18n/messages'
 
 type RecordSchema = RegistryRecord['input_schema'] | RegistryRecord['output_schema']
 
-export function toFields(schema: RecordSchema): UiField[] {
-  return readFields(schema)
+export function toFields(schema: RecordSchema, locale: Locale = DEFAULT_LOCALE): UiField[] {
+  return readFields(schema, messagesOf(locale).labels.schemaTypes)
 }
 
+type TypeLabels = Record<string, string>
+
 // the generated type leaves the nested schemas unknown, so each level is read as an unknown value
-function readFields(schema: unknown): UiField[] {
+function readFields(schema: unknown, types: TypeLabels): UiField[] {
   if (!isObject(schema) || !isObject(schema.properties)) {
     return []
   }
   const required = Array.isArray(schema.required)
     ? schema.required
     : []
-  return Object.entries(schema.properties).map(([name, property]) => toField(name, property, required.includes(name)))
+  return Object.entries(schema.properties).map(([name, property]) => toField(name, property, required.includes(name), types))
 }
 
-function toField(name: string, property: unknown, required: boolean): UiField {
+function toField(name: string, property: unknown, required: boolean, types: TypeLabels): UiField {
   const schema = isObject(property)
     ? property
     : {}
@@ -29,15 +33,15 @@ function toField(name: string, property: unknown, required: boolean): UiField {
     label: readText(schema.title),
     type: type === null
       ? null
-      : SCHEMA_TYPE_LABELS[type] ?? null,
+      : types[type] ?? null,
     required,
     description: readText(schema.description),
     choices: Array.isArray(schema.enum)
       ? schema.enum.map(String)
       : [],
     fields: type === 'array'
-      ? readFields(schema.items)
-      : readFields(schema),
+      ? readFields(schema.items, types)
+      : readFields(schema, types),
   }
 }
 
