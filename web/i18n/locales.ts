@@ -1,9 +1,31 @@
-// the languages of the site; the first one is the default, served without a prefix in the address
-export const LOCALES = ['fr', 'nl'] as const
+// the languages a site can have; French comes first, as the default of a site that names none
+export const SUPPORTED_LOCALES = ['fr', 'nl'] as const
 
-export type Locale = typeof LOCALES[number]
+export type Locale = typeof SUPPORTED_LOCALES[number]
 
-export const DEFAULT_LOCALE: Locale = LOCALES[0]
+// the default language of the site being built, served without a prefix in the address: a site names it in its nuxt.config.ts
+// (siteLocale.default), and the build replaces this name by it in the code of the site; tests and tools see no value
+declare const __SITE_DEFAULT_LOCALE__: string | undefined
+
+export const DEFAULT_LOCALE: Locale = toSupportedLocale(typeof __SITE_DEFAULT_LOCALE__ === 'string'
+  ? __SITE_DEFAULT_LOCALE__
+  : undefined)
+
+// the languages of the site, its default one first
+export const LOCALES: readonly Locale[] = orderLocales(DEFAULT_LOCALE)
+
+export function orderLocales(defaultLocale: Locale): Locale[] {
+  return [
+    defaultLocale,
+    ...SUPPORTED_LOCALES.filter(locale => locale !== defaultLocale),
+  ]
+}
+
+function toSupportedLocale(value: string | undefined): Locale {
+  return SUPPORTED_LOCALES.includes(value as Locale)
+    ? value as Locale
+    : SUPPORTED_LOCALES[0]
+}
 
 // a text given in some of the languages of the site, such as a site name or a navigation link set in app.config.ts
 export type LocalizedText = string | Partial<Record<Locale, string>>
@@ -21,8 +43,8 @@ export function localeOfPath(path: string): Locale {
 }
 
 // the address of a page of the site in a language: the default one keeps the address, any other prefixes it
-export function localizePath(path: string, locale: Locale): string {
-  if (locale === DEFAULT_LOCALE) {
+export function localizePath(path: string, locale: Locale, defaultLocale: Locale = DEFAULT_LOCALE): string {
+  if (locale === defaultLocale) {
     return path
   }
   return path === '/'

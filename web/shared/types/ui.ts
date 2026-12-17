@@ -4,7 +4,7 @@ export interface UiLink {
 }
 
 // a pictogram named after what it shows: each site draws it with its own icons, or leaves it out
-export type UiIcon = 'briefcase' | 'calendar' | 'code' | 'euro' | 'exchange' | 'first-aid' | 'government' | 'heart' | 'home' | 'palette' | 'scales'
+export type UiIcon = 'briefcase' | 'calendar' | 'code' | 'euro' | 'exchange' | 'first-aid' | 'government' | 'heart' | 'home' | 'leaf' | 'palette' | 'scales'
 
 export interface UiLabel {
   label: string
@@ -59,7 +59,8 @@ export type UiFilterSelection = Record<string, string>
 
 export interface UiFilterableCard {
   card: UiCard
-  values: Record<string, string>
+  // the values of each filter: a card has one for most filters, and none or several for some, such as its services
+  values: Record<string, string[]>
   text?: string
   ranks?: Record<string, number>
 }

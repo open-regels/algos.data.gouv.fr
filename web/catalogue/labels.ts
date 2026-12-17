@@ -13,6 +13,7 @@ export const THEMATIC_AREA_ICONS: Record<RegistryRecord['cv:thematicArea'], UiIc
   culture: 'palette',
   health: 'first-aid',
   citizenship: 'government',
+  environment: 'leaf',
 }
 
 export const SOURCE_OPENNESS_TONES: Record<RegistryRecord['source_openness'], UiBadge['tone']> = {
@@ -27,6 +28,7 @@ export const FACET_NAMES = {
   'cv:hasCompetentAuthority': 'organisme',
   'cprmv:method': 'moteur',
   'source_openness': 'code',
+  'cprmv:isOutputOf': 'service',
 } as const
 
 export type Facet = keyof typeof FACET_NAMES

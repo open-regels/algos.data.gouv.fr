@@ -2,10 +2,15 @@ import type { UiFilter, UiFilterableCard, UiFilterSelection, UiListCriteria } fr
 import { describe, expect, it } from 'vitest'
 import { countOptions, selectCards } from './selection.ts'
 
-function filterableCard(title: string, values: Record<string, string>): UiFilterableCard {
+function filterableCard(title: string, values: Record<string, string | string[]>): UiFilterableCard {
   return {
     card: { title, description: '', to: `/${title}` },
-    values,
+    values: Object.fromEntries(Object.entries(values).map(([name, value]) => [
+      name,
+      typeof value === 'string'
+        ? [value]
+        : value,
+    ])),
   }
 }
 
@@ -40,6 +45,20 @@ describe('selectCards', () => {
   it('keeps the cards that have the chosen value of every filter', () => {
     expect(selectedTitles({ area: 'solidarity', engine: 'openfisca' })).toEqual(['c'])
     expect(selectedTitles({ area: 'culture', engine: 'catala' })).toEqual([])
+  })
+
+  it('keeps a card with several values when one of them is chosen, and drops a card with none', () => {
+    const withServices = [
+      filterableCard('d', {
+        service: ['permit', 'notice'],
+      }),
+      filterableCard('e', {
+        service: ['notice'],
+      }),
+      filterableCard('f', { service: [] }),
+    ]
+    expect(selectCards(withServices, criteria({ service: 'permit' })).map(card => card.title)).toEqual(['d'])
+    expect(selectCards(withServices, criteria({ service: 'notice' })).map(card => card.title)).toEqual(['d', 'e'])
   })
 
   describe('with a search', () => {

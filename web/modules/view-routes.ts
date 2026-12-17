@@ -1,9 +1,10 @@
 import type { NuxtPage } from 'nuxt/schema'
+import type { Locale } from '../i18n/locales'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { defineNuxtModule, extendPages, getLayerDirectories } from 'nuxt/kit'
-import { DEFAULT_LOCALE, LOCALES, localizePath } from '../i18n/locales'
+import { localizePath, orderLocales, SUPPORTED_LOCALES } from '../i18n/locales'
 
 interface LayerRoutes {
   source: string
@@ -11,10 +12,27 @@ interface LayerRoutes {
   routes: Record<string, string>
 }
 
-export default defineNuxtModule({
-  meta: { name: 'view-routes' },
-  async setup(_options, nuxt) {
-    const pages = localizePages(await readLayerPages(getLayerDirectories()))
+export interface SiteLocaleOptions {
+  // the language of the site served without a prefix in the address; the others get theirs, such as /fr or /nl
+  default: Locale
+}
+
+export default defineNuxtModule<SiteLocaleOptions>({
+  meta: { name: 'view-routes', configKey: 'siteLocale' },
+  defaults: {
+    default: SUPPORTED_LOCALES[0],
+  },
+  async setup(options, nuxt) {
+    if (!SUPPORTED_LOCALES.includes(options.default)) {
+      throw new Error(`siteLocale.default is ${options.default}, a site can have ${SUPPORTED_LOCALES.join(', ')}`)
+    }
+    // i18n/locales.ts reads the default language from this name, in the code of the browser and of the server
+    const replaced = JSON.stringify(options.default)
+    nuxt.options.vite.define = { ...nuxt.options.vite.define, __SITE_DEFAULT_LOCALE__: replaced }
+    nuxt.options.nitro.replace = { ...nuxt.options.nitro.replace, __SITE_DEFAULT_LOCALE__: replaced }
+    nuxt.options.app.head.htmlAttrs = { ...nuxt.options.app.head.htmlAttrs, lang: options.default }
+    const locales = orderLocales(options.default)
+    const pages = localizePages(await readLayerPages(getLayerDirectories()), locales)
     extendPages((existing) => {
       existing.push(...pages)
     })
@@ -23,7 +41,7 @@ export default defineNuxtModule({
       ...nuxt.options.nitro.prerender,
       routes: [
         ...nuxt.options.nitro.prerender?.routes ?? [],
-        ...pages.filter(page => page.meta?.locale !== DEFAULT_LOCALE && !page.path.includes(':')).map(page => page.path),
+        ...pages.filter(page => page.meta?.locale !== options.default && !page.path.includes(':')).map(page => page.path),
       ],
     }
   },
@@ -49,9 +67,10 @@ async function readLayerRoutes(directories: { root: string, app: string }[]): Pr
   return layers
 }
 
-// each page in every language: the default one at the declared address, the others under their prefix, with the same view
-export function localizePages(pages: NuxtPage[]): NuxtPage[] {
-  return LOCALES.flatMap(locale => pages.map(page => locale === DEFAULT_LOCALE
+// each page in every language: the default one, first in the list, at the declared address, the others under their prefix, with the same view
+export function localizePages(pages: NuxtPage[], locales: Locale[]): NuxtPage[] {
+  const [defaultLocale] = locales
+  return locales.flatMap(locale => pages.map(page => locale === defaultLocale
     ? {
         ...page,
         meta: { ...page.meta, locale },
@@ -59,7 +78,7 @@ export function localizePages(pages: NuxtPage[]): NuxtPage[] {
     : {
         ...page,
         name: `${String(page.name)}___${locale}`,
-        path: localizePath(page.path, locale),
+        path: localizePath(page.path, locale, defaultLocale),
         meta: { ...page.meta, locale },
       }))
 }

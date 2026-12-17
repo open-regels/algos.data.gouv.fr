@@ -33,5 +33,15 @@
       "eli:title": "Décret n° 2021-628 du 20 mai 2021 relatif au « pass Culture »",
       "schema:url": "https://www.legifrance.gouv.fr/eli/decret/2021/5/20/MICB2114325D/jo/texte"
     }
+  ],
+  "cprmv:isOutputOf": [
+    {
+      "@id": "https://algos.data.gouv.fr/exemples/services/pass-culture",
+      "dct:title": {
+        "fr": "Pass Culture (service d'exemple)",
+        "en": "Culture Pass (example service)",
+        "nl": "Cultuurpas (voorbeelddienst)"
+      }
+    }
   ]
 }

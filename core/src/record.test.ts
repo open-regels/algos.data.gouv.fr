@@ -26,8 +26,34 @@ describe('readRecord', () => {
   it('reports the top-level field of a gap inside a nested object', () => {
     expect(readRecord({
       ...exampleRecord,
-      'dct:title': { en: 'School allowance calculation' },
+      'dct:title': { de: 'Schulbeihilfe' },
     })).toEqual(gaps('dct:title'))
+  })
+
+  it('accepts a title in any one of the languages of the contract, and refuses a title in none', () => {
+    expect(readRecord({
+      ...exampleRecord,
+      'dct:title': { nl: 'Schooltoelage' },
+    }).valid).toBe(true)
+    expect(readRecord({ ...exampleRecord, 'dct:title': {} })).toEqual(gaps('dct:title'))
+  })
+
+  it('accepts the services a rule set belongs to, each with an address and a name', () => {
+    const service = {
+      '@id': 'https://example.org/services/permis',
+      'dct:title': { nl: 'Vergunning' },
+    }
+    expect(readRecord({
+      ...exampleRecord,
+      'cprmv:isOutputOf': [service],
+    }).valid).toBe(true)
+    expect(readRecord({
+      ...exampleRecord,
+      'cprmv:isOutputOf': [
+        { '@id': service['@id'] },
+      ],
+    })).toEqual(gaps('cprmv:isOutputOf'))
+    expect(readRecord({ ...exampleRecord, 'cprmv:isOutputOf': [] })).toEqual(gaps('cprmv:isOutputOf'))
   })
 
   it('reports a legal resource that has no address', () => {

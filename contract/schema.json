@@ -3,7 +3,7 @@
   "$id": "https://algos.data.gouv.fr/schemas/record.schema.json",
   "title": "Service (Règle)",
   "description": "Schéma d'une fiche de règle (service public) et de ses métadonnées de base.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "x-unique-fields": [
     "@id",
     "dct:identifier"
@@ -26,34 +26,36 @@
     },
     "dct:title": {
       "type": "object",
-      "description": "Titre multilingue. Exemple: {\"fr\": \"Prime d'activité\", \"en\": \"Activity Bonus\"}.",
+      "description": "Titre multilingue, dans au moins une langue. Exemple: {\"fr\": \"Prime d'activité\", \"en\": \"Activity Bonus\"}.",
       "properties": {
         "fr": {
           "type": "string"
         },
         "en": {
           "type": "string"
+        },
+        "nl": {
+          "type": "string"
         }
       },
-      "required": [
-        "fr"
-      ],
+      "minProperties": 1,
       "additionalProperties": false
     },
     "dct:description": {
       "type": "object",
-      "description": "Description multilingue de la règle.",
+      "description": "Description multilingue de la règle, dans au moins une langue.",
       "properties": {
         "fr": {
           "type": "string"
         },
         "en": {
           "type": "string"
+        },
+        "nl": {
+          "type": "string"
         }
       },
-      "required": [
-        "fr"
-      ],
+      "minProperties": 1,
       "additionalProperties": false
     },
     "cprmv:validFrom": {
@@ -194,7 +196,8 @@
         "housing",
         "culture",
         "health",
-        "citizenship"
+        "citizenship",
+        "environment"
       ],
       "description": "Domaine de politique publique (prédicat de CPSV-AP)."
     },
@@ -204,6 +207,7 @@
         "publicodes",
         "openfisca",
         "catala",
+        "sttr",
         "other"
       ],
       "description": "Méthode avec laquelle les règles sont codées en forme exécutable."
@@ -235,6 +239,40 @@
           }
         },
         "required": ["eli:title", "schema:url"],
+        "additionalProperties": false
+      }
+    },
+    "cprmv:isOutputOf": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Services publics dont le jeu de règles est une partie (isOutputOf d'un RuleSet de CPRMV, vers un PublicService de CPSV-AP). Une organisation fournit des services, et un service utilise souvent plusieurs jeux de règles : les fiches d'un même service partagent son @id. Facultatif.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "@id": {
+            "type": "string",
+            "format": "uri",
+            "description": "URI du service, partagée par toutes les fiches du service."
+          },
+          "dct:title": {
+            "type": "object",
+            "description": "Nom multilingue du service, dans au moins une langue.",
+            "properties": {
+              "fr": {
+                "type": "string"
+              },
+              "en": {
+                "type": "string"
+              },
+              "nl": {
+                "type": "string"
+              }
+            },
+            "minProperties": 1,
+            "additionalProperties": false
+          }
+        },
+        "required": ["@id", "dct:title"],
         "additionalProperties": false
       }
     }

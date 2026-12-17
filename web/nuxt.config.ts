@@ -5,7 +5,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-10-01',
   app: {
     head: {
-      // the language of the default locale (i18n/locales.ts); plugins/site-name.ts sets the language of each page
+      // the default language of the site: modules/view-routes.ts sets it from siteLocale.default; plugins/site-name.ts sets the language of each page
       htmlAttrs: { lang: 'fr' },
     },
   },

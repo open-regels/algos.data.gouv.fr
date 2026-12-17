@@ -255,5 +255,15 @@
       "eli:title": "Note de service SG/SRH/SDDPRS/2025-303 du 14 mai 2025, fiche F16, page 29",
       "schema:url": "https://info.agriculture.gouv.fr/boagri/instruction-2025-303"
     }
+  ],
+  "cprmv:isOutputOf": [
+    {
+      "@id": "https://algos.data.gouv.fr/exemples/services/aide-scolarite-enseignement-agricole",
+      "dct:title": {
+        "fr": "Aide à la scolarité de l'enseignement agricole (service d'exemple)",
+        "en": "Agricultural education school allowance (example service)",
+        "nl": "Schooltoelage landbouwonderwijs (voorbeelddienst)"
+      }
+    }
   ]
 }

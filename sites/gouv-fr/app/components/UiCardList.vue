@@ -14,6 +14,7 @@ const ICON_CLASSES: Record<UiIcon, string> = {
   'government': 'fr-icon-government-line',
   'heart': 'fr-icon-heart-line',
   'home': 'fr-icon-home-4-line',
+  'leaf': 'fr-icon-leaf-line',
   'palette': 'fr-icon-palette-line',
   'scales': 'fr-icon-scales-3-line',
 }

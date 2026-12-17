@@ -1,0 +1,38 @@
+{
+  "@id": "https://service.omgevingswet.overheid.nl/publiek/toepasbare-regels/api/toepasbareregelsuitvoerengegevens/v1/toepasbareRegels/95681",
+  "dct:identifier": "dso-95681",
+  "schema:version": "2025-03-18",
+  "dct:title": {
+    "nl": "woonboot plaatsen of veranderen: conclusie"
+  },
+  "dct:description": {
+    "nl": "De toepasbare regels (conclusie) van Gemeente Utrecht voor de activiteit \"woonboot plaatsen of veranderen\" in het Digitaal Stelsel Omgevingswet, gelezen via de CPRMV API."
+  },
+  "cprmv:validFrom": "2025-03-19",
+  "cprmv:validUntil": null,
+  "dct:subject": [
+    "omgevingswet",
+    "dso",
+    "conclusie"
+  ],
+  "dct:source": "https://acc.cprmv.open-regels.nl/rules/DSO_95681_2026-12-16_0",
+  "source_commit": null,
+  "dct:created": null,
+  "dct:modified": "2025-03-18",
+  "cv:hasCompetentAuthority": {
+    "@id": "https://identifier.overheid.nl/tooi/id/gemeente/gm0344",
+    "skos:prefLabel": "Gemeente Utrecht"
+  },
+  "cv:thematicArea": "environment",
+  "cprmv:method": "sttr",
+  "source_openness": "open",
+  "cprmv:isBasedOn": null,
+  "cprmv:isOutputOf": [
+    {
+      "@id": "https://service.omgevingswet.overheid.nl/publiek/toepasbare-regels/api/rtrgegevens/v2/activiteiten/nl.imow-gm0344.activiteit.58818a139e7d4b00a470c6ed79aad716",
+      "dct:title": {
+        "nl": "woonboot plaatsen of veranderen"
+      }
+    }
+  ]
+}

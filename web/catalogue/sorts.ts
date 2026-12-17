@@ -1,7 +1,7 @@
 import type { RegistryRecord } from '@datagouv/algos-core'
 import type { Locale } from '../i18n/locales'
 import type { UiSortOption } from '../shared/types/ui'
-import { DEFAULT_LOCALE } from '../i18n/locales'
+import { DEFAULT_LOCALE, localizedText } from '../i18n/locales'
 import { messagesOf } from '../i18n/messages'
 
 type SortValue = 'recent' | 'alpha'
@@ -20,8 +20,8 @@ const SORTS: Sort[] = [
   },
   {
     value: 'alpha',
-    // the titles of the records are in French, whatever the language of the page
-    compare: (a, b) => a['dct:title'].fr.localeCompare(b['dct:title'].fr, 'fr'),
+    // one order for every language of the page: the titles in the default language of the site, or in another one a record has
+    compare: (a, b) => localizedText(a['dct:title'], DEFAULT_LOCALE).localeCompare(localizedText(b['dct:title'], DEFAULT_LOCALE), DEFAULT_LOCALE),
   },
 ]
 

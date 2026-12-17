@@ -1,0 +1,16 @@
+[tasks.prepare]
+alias = "site-cprmv-nl:prepare"
+extends = "nuxt:prepare"
+depends = ["//web:prepare"]
+
+[tasks.dev]
+alias = "site-cprmv-nl:dev"
+extends = "nuxt:dev"
+
+[tasks.build]
+alias = "site-cprmv-nl:build"
+extends = "nuxt:build"
+
+[tasks.lint]
+alias = "site-cprmv-nl:lint"
+extends = "nuxt:lint"
