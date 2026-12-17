@@ -13,9 +13,9 @@ Comment traduire le site sans dupliquer les presenters ni les composants, en gar
 
 ## Décision
 
-Un même build génère le site dans chaque langue. La langue par défaut, le français, garde les adresses actuelles ; chaque autre langue sert les mêmes pages sous son préfixe : `/nl`, `/nl/regles/<identifiant>`, `/nl/referencer-ses-regles`.
+Un même build génère le site dans chaque langue. La langue par défaut, le français sauf si le site en nomme une autre, garde les adresses actuelles ; chaque autre langue sert les mêmes pages sous son préfixe : `/nl`, `/nl/regles/<identifiant>`, `/nl/referencer-ses-regles`.
 
-- `web/i18n/locales.ts` déclare les langues (`LOCALES`, la première est celle par défaut) et les fonctions, écrites hors du framework, qui donnent la langue d'une adresse et l'adresse d'une page dans une langue.
+- `web/i18n/locales.ts` déclare les langues possibles (`SUPPORTED_LOCALES`) et celles du site (`LOCALES`, la première est celle par défaut). Un site nomme sa langue par défaut dans son `nuxt.config.ts` (`siteLocale.default`) : `web/modules/view-routes.ts` la donne aux adresses des pages et remplace `__SITE_DEFAULT_LOCALE__` par elle dans le code du navigateur et du serveur. Le même fichier déclare les fonctions, écrites hors du framework, qui donnent la langue d'une adresse et l'adresse d'une page dans une langue.
 - `web/i18n/fr.ts` contient tous les textes du site en français et définit leur type, `Messages`. Chaque autre langue fournit un fichier du même type, par exemple `web/i18n/nl.ts` : le compilateur refuse une langue à laquelle il manque un texte. Les pluriels et les textes qui contiennent une valeur sont des fonctions.
 - Les presenters reçoivent la langue en dernier argument, le français par défaut, et produisent les textes et les liens dans cette langue. Les routes serveur lisent la langue dans le paramètre `locale`, que les vues passent à `useFetch`.
 - `web/modules/view-routes.ts` crée, pour chaque route d'un `routes.ts`, une route par langue vers la même vue, et ajoute la page d'accueil de chaque langue aux points de départ de la génération.
@@ -29,7 +29,7 @@ Les noms des paramètres d'adresse du catalogue (`q`, `tri`, `domaine`, `moteur`
 ### Conséquences
 
 - Positive, parce qu'un seul build et un seul déploiement servent toutes les langues, et que le site reste statique.
-- Positive, parce qu'ajouter une langue revient à ajouter son code à `LOCALES` et un fichier de textes, que le compilateur vérifie.
+- Positive, parce qu'ajouter une langue revient à ajouter son code à `SUPPORTED_LOCALES` et un fichier de textes, que le compilateur vérifie.
 - Positive, parce que les presenters restent hors du framework et testables dans chaque langue.
 - Négative, parce que le contenu des fiches reste en français : le schéma de `contract` n'accepte que `fr` et `en` pour `dct:title` et `dct:description`, et les descriptions des propriétés du schéma, affichées par la page de référencement, sont en français. Une page en néerlandais affiche donc ces textes en français.
 - Négative, parce que chaque langue multiplie le nombre de pages générées.

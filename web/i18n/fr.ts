@@ -62,6 +62,13 @@ export const fr = {
     sampleInputCode: 'Exemple d\'entrées, en JSON',
     outputs: 'Sorties',
     legalBasis: 'Base légale',
+    services: 'Services',
+    serviceRuleSets: (count: number): string => count === 0
+      ? 'Aucun autre jeu de règles de ce service dans le catalogue.'
+      : count === 1
+        ? 'L\'autre jeu de règles de ce service :'
+        : `Les ${count} autres jeux de règles de ce service :`,
+    serviceInCatalogue: 'Voir le service dans le catalogue',
     summary: 'Informations',
     features: {
       fields: 'Entrées et sorties',
@@ -102,11 +109,13 @@ export const fr = {
       culture: 'Culture',
       health: 'Santé',
       citizenship: 'Citoyenneté',
+      environment: 'Environnement',
     } satisfies Record<RegistryRecord['cv:thematicArea'], string>,
     methods: {
       publicodes: 'Publicodes',
       openfisca: 'OpenFisca',
       catala: 'Catala',
+      sttr: 'STTR',
       other: 'Autre moteur',
     } satisfies Record<RegistryRecord['cprmv:method'], string>,
     // the value of a badge, read after its qualifier: « moteur Catala », « code ouvert »
@@ -114,6 +123,7 @@ export const fr = {
       publicodes: 'Publicodes',
       openfisca: 'OpenFisca',
       catala: 'Catala',
+      sttr: 'STTR',
       other: 'autre',
     } satisfies Record<RegistryRecord['cprmv:method'], string>,
     sourceOpenness: {
@@ -131,6 +141,7 @@ export const fr = {
       'cv:hasCompetentAuthority': { label: 'Organisme', allLabel: 'Tous les organismes' },
       'cprmv:method': { label: 'Moteur de calcul', allLabel: 'Tous les moteurs' },
       'source_openness': { label: 'Ouverture du code', allLabel: 'Tous les niveaux d\'ouverture' },
+      'cprmv:isOutputOf': { label: 'Service', allLabel: 'Tous les services' },
     },
     schemaTypes: {
       string: 'texte',

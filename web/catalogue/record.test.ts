@@ -82,7 +82,10 @@ describe('toCataloguePage', () => {
   it('gives each card the value of its record for each filter', () => {
     const otherRecord: RegistryRecord = { ...exampleRecord, 'dct:identifier': 'autre', 'cprmv:method': 'openfisca' }
     const page = toCataloguePage([exampleRecord, otherRecord])
-    expect(page.cards.map(({ values }) => values.moteur)).toEqual(['catala', 'openfisca'])
+    expect(page.cards.map(({ values }) => values.moteur)).toEqual([
+      ['catala'],
+      ['openfisca'],
+    ])
   })
 
   it('gives each card the text to search: its title, its description, its authority, its thematic area and its subjects', () => {
@@ -340,5 +343,51 @@ describe('in Dutch', () => {
     expect(detail.summary.find(definition => definition.term === 'Geldigheid')?.values).toEqual([
       { label: 'Van 1 januari 2026 tot en met 31 december 2026' },
     ])
+  })
+})
+
+describe('the services of a record', () => {
+  const mestOpslaan = {
+    '@id': 'https://example.org/activiteiten/DierlijkeMestOpslaan',
+    'dct:title': { nl: 'Dierlijke mest opslaan' },
+  }
+  const conclusie: RegistryRecord = {
+    ...exampleRecord,
+    'dct:identifier': 'dso-1',
+    'dct:title': { nl: 'Dierlijke mest opslaan: conclusie' },
+    'cprmv:isOutputOf': [mestOpslaan],
+  }
+  const maatregelen: RegistryRecord = {
+    ...exampleRecord,
+    'dct:identifier': 'dso-2',
+    'dct:title': { nl: 'Dierlijke mest opslaan: maatregelen' },
+    'cprmv:isOutputOf': [mestOpslaan],
+  }
+  const anders: RegistryRecord = {
+    ...exampleRecord,
+    'dct:identifier': 'dso-3',
+    'dct:title': { nl: 'Kuilvoer opslaan: conclusie' },
+  }
+
+  it('names each service and lists the other rule sets of the service, linked, and links to the catalogue filtered on it', () => {
+    expect(toRecordDetail(conclusie, 'nl', [conclusie, maatregelen, anders]).services).toEqual([
+      {
+        title: 'Dierlijke mest opslaan',
+        to: '/nl?service=https%3A%2F%2Fexample.org%2Factiviteiten%2FDierlijkeMestOpslaan',
+        intro: 'De andere regelset van deze dienst:',
+        ruleSets: [
+          { label: 'Dierlijke mest opslaan: maatregelen', to: '/nl/regles/dso-2' },
+        ],
+      },
+    ])
+  })
+
+  it('says when a service has no other rule set, and gives none for a record without a service', () => {
+    expect(toRecordDetail(conclusie, 'fr', [conclusie]).services[0]?.intro).toBe('Aucun autre jeu de règles de ce service dans le catalogue.')
+    expect(toRecordDetail(anders, 'fr', [conclusie, anders]).services).toEqual([])
+  })
+
+  it('shows a title in the language a record has when it lacks the language of the page', () => {
+    expect(toRecordCard(conclusie, 'fr').title).toBe('Dierlijke mest opslaan: conclusie')
   })
 })

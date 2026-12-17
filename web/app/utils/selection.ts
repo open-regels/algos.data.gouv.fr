@@ -14,7 +14,7 @@ export function countOptions(filters: UiFilter[], cards: UiFilterableCard[], cri
       ...filter,
       options: filter.options.map(option => ({
         ...option,
-        count: others.filter(({ values }) => values[filter.name] === option.value).length,
+        count: others.filter(({ values }) => values[filter.name]?.includes(option.value)).length,
       })),
     }
   })
@@ -23,7 +23,7 @@ export function countOptions(filters: UiFilter[], cards: UiFilterableCard[], cri
 function keepSelected(cards: UiFilterableCard[], { selection, search }: UiListCriteria): UiFilterableCard[] {
   const searched = fold(search.trim())
   return cards.filter(({ values, text }) =>
-    Object.entries(selection).every(([name, choice]) => choice === '' || values[name] === choice)
+    Object.entries(selection).every(([name, choice]) => choice === '' || values[name]?.includes(choice))
     && (searched === '' || (text !== undefined && fold(text).includes(searched))),
   )
 }

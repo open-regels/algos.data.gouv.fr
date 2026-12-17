@@ -11,3 +11,6 @@ core/src/generated/
 test-results/
 
 *.local.*
+
+# the answers of the DSO and the CPRMV API kept by sites/cprmv-nl/scripts/fetch-dso.ts
+sites/cprmv-nl/.cache/

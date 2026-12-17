@@ -1,0 +1,38 @@
+{
+  "@id": "https://service.omgevingswet.overheid.nl/publiek/toepasbare-regels/api/toepasbareregelsuitvoerengegevens/v1/toepasbareRegels/40327",
+  "dct:identifier": "dso-40327",
+  "schema:version": "2023-07-12",
+  "dct:title": {
+    "nl": "Afvalwater, waarvan het lozen op of in de bodem niet is vrijgesteld in het omgevingsplan, lozen op of in de bodem: indieningsvereisten vergunning"
+  },
+  "dct:description": {
+    "nl": "De toepasbare regels (indieningsvereisten vergunning) van Gemeente Utrecht voor de activiteit \"Afvalwater, waarvan het lozen op of in de bodem niet is vrijgesteld in het omgevingsplan, lozen op of in de bodem\" in het Digitaal Stelsel Omgevingswet, gelezen via de CPRMV API."
+  },
+  "cprmv:validFrom": "2024-01-01",
+  "cprmv:validUntil": null,
+  "dct:subject": [
+    "omgevingswet",
+    "dso",
+    "indieningsvereisten vergunning"
+  ],
+  "dct:source": "https://acc.cprmv.open-regels.nl/rules/DSO_40327_2026-12-16_0",
+  "source_commit": null,
+  "dct:created": null,
+  "dct:modified": "2023-07-12",
+  "cv:hasCompetentAuthority": {
+    "@id": "https://identifier.overheid.nl/tooi/id/gemeente/gm0344",
+    "skos:prefLabel": "Gemeente Utrecht"
+  },
+  "cv:thematicArea": "environment",
+  "cprmv:method": "sttr",
+  "source_openness": "open",
+  "cprmv:isBasedOn": null,
+  "cprmv:isOutputOf": [
+    {
+      "@id": "https://service.omgevingswet.overheid.nl/publiek/toepasbare-regels/api/rtrgegevens/v2/activiteiten/nl.imow-gm0344.activiteit.LozenOpInBodem",
+      "dct:title": {
+        "nl": "Afvalwater, waarvan het lozen op of in de bodem niet is vrijgesteld in het omgevingsplan, lozen op of in de bodem"
+      }
+    }
+  ]
+}

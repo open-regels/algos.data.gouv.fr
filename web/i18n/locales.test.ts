@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_LOCALE, localeOfPath, LOCALES, localizedText, localizePath, switchLocalePath, toLocale } from './locales.ts'
+import { DEFAULT_LOCALE, localeOfPath, LOCALES, localizedText, localizePath, orderLocales, switchLocalePath, toLocale } from './locales.ts'
 
 describe('localizePath', () => {
   it('keeps the address of a page in the default language, and prefixes it in any other', () => {
@@ -11,6 +11,18 @@ describe('localizePath', () => {
   it('gives the home page of a language without a final slash', () => {
     expect(localizePath('/', 'fr')).toBe('/')
     expect(localizePath('/', 'nl')).toBe('/nl')
+  })
+
+  it('prefixes French instead on a site whose default language is Dutch', () => {
+    expect(localizePath('/regles/dso-267', 'nl', 'nl')).toBe('/regles/dso-267')
+    expect(localizePath('/', 'fr', 'nl')).toBe('/fr')
+  })
+})
+
+describe('orderLocales', () => {
+  it('puts the default language of a site first, then the other languages', () => {
+    expect(LOCALES).toEqual(['fr', 'nl'])
+    expect(orderLocales('nl')).toEqual(['nl', 'fr'])
   })
 })
 

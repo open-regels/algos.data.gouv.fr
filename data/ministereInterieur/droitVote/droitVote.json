@@ -45,5 +45,15 @@
       "eli:title": "Constitution, article 88-3",
       "schema:url": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000006527438/"
     }
+  ],
+  "cprmv:isOutputOf": [
+    {
+      "@id": "https://algos.data.gouv.fr/exemples/services/inscription-listes-electorales",
+      "dct:title": {
+        "fr": "Inscription sur les listes électorales (service d'exemple)",
+        "en": "Registering on the electoral roll (example service)",
+        "nl": "Inschrijving op de kiezerslijst (voorbeelddienst)"
+      }
+    }
   ]
 }

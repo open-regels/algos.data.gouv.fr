@@ -1,0 +1,38 @@
+{
+  "@id": "https://service.omgevingswet.overheid.nl/publiek/toepasbare-regels/api/toepasbareregelsuitvoerengegevens/v1/toepasbareRegels/73156",
+  "dct:identifier": "dso-73156",
+  "schema:version": "2024-01-25",
+  "dct:title": {
+    "nl": "Bouwkeet, bouwbord, steiger, heistelling, hijskraan, damwand, bouwweg, terreinverharding, terreininrichting of andere hulpconstructie bouwen, in stand houden of gebruiken: conclusie"
+  },
+  "dct:description": {
+    "nl": "De toepasbare regels (conclusie) van Gemeente Utrecht voor de activiteit \"Bouwkeet, bouwbord, steiger, heistelling, hijskraan, damwand, bouwweg, terreinverharding, terreininrichting of andere hulpconstructie bouwen, in stand houden of gebruiken\" in het Digitaal Stelsel Omgevingswet, gelezen via de CPRMV API."
+  },
+  "cprmv:validFrom": "2024-01-26",
+  "cprmv:validUntil": null,
+  "dct:subject": [
+    "omgevingswet",
+    "dso",
+    "conclusie"
+  ],
+  "dct:source": "https://acc.cprmv.open-regels.nl/rules/DSO_73156_2026-12-16_0",
+  "source_commit": null,
+  "dct:created": null,
+  "dct:modified": "2024-01-25",
+  "cv:hasCompetentAuthority": {
+    "@id": "https://identifier.overheid.nl/tooi/id/gemeente/gm0344",
+    "skos:prefLabel": "Gemeente Utrecht"
+  },
+  "cv:thematicArea": "environment",
+  "cprmv:method": "sttr",
+  "source_openness": "open",
+  "cprmv:isBasedOn": null,
+  "cprmv:isOutputOf": [
+    {
+      "@id": "https://service.omgevingswet.overheid.nl/publiek/toepasbare-regels/api/rtrgegevens/v2/activiteiten/nl.imow-gm0344.activiteit.BouwkeetBouwen",
+      "dct:title": {
+        "nl": "Bouwkeet, bouwbord, steiger, heistelling, hijskraan, damwand, bouwweg, terreinverharding, terreininrichting of andere hulpconstructie bouwen, in stand houden of gebruiken"
+      }
+    }
+  ]
+}

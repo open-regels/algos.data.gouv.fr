@@ -59,6 +59,13 @@ export const nl: Messages = {
     sampleInputCode: 'Voorbeeld van invoer, in JSON',
     outputs: 'Uitvoer',
     legalBasis: 'Wettelijke grondslag',
+    services: 'Diensten',
+    serviceRuleSets: (count: number): string => count === 0
+      ? 'Geen andere regelsets van deze dienst in de catalogus.'
+      : count === 1
+        ? 'De andere regelset van deze dienst:'
+        : `De ${count} andere regelsets van deze dienst:`,
+    serviceInCatalogue: 'Bekijk de dienst in de catalogus',
     summary: 'Informatie',
     features: {
       fields: 'Invoer en uitvoer',
@@ -99,17 +106,20 @@ export const nl: Messages = {
       culture: 'Cultuur',
       health: 'Gezondheid',
       citizenship: 'Burgerschap',
+      environment: 'Omgeving',
     },
     methods: {
       publicodes: 'Publicodes',
       openfisca: 'OpenFisca',
       catala: 'Catala',
+      sttr: 'STTR',
       other: 'Andere rekenmotor',
     },
     methodBadges: {
       publicodes: 'Publicodes',
       openfisca: 'OpenFisca',
       catala: 'Catala',
+      sttr: 'STTR',
       other: 'andere',
     },
     sourceOpenness: {
@@ -127,6 +137,7 @@ export const nl: Messages = {
       'cv:hasCompetentAuthority': { label: 'Organisatie', allLabel: 'Alle organisaties' },
       'cprmv:method': { label: 'Rekenmotor', allLabel: 'Alle rekenmotoren' },
       'source_openness': { label: 'Openheid van de code', allLabel: 'Elke mate van openheid' },
+      'cprmv:isOutputOf': { label: 'Dienst', allLabel: 'Alle diensten' },
     },
     schemaTypes: {
       string: 'tekst',

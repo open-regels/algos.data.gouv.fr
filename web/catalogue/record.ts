@@ -2,12 +2,12 @@ import type { RegistryRecord } from '@datagouv/algos-core'
 import type { Locale } from '../i18n/locales'
 import type { Messages } from '../i18n/messages'
 import type { UiBadge, UiBreadcrumbProps, UiCard, UiDefinition, UiDefinitionValue, UiField, UiFilter, UiFilterableCard, UiLabel, UiSortOption } from '../shared/types/ui'
-import { DEFAULT_LOCALE, localizePath } from '../i18n/locales'
+import { DEFAULT_LOCALE, localizedText, localizePath } from '../i18n/locales'
 import { formatDate, formatShortDate, messagesOf } from '../i18n/messages'
 import { recordPath, routes } from '../routes'
 import { facetLabel, toFacetValues, toFilters } from './facets'
 import { toFields } from './fields'
-import { SOURCE_OPENNESS_TONES, THEMATIC_AREA_ICONS } from './labels'
+import { FACET_NAMES, SOURCE_OPENNESS_TONES, THEMATIC_AREA_ICONS } from './labels'
 import { lastChange, sortOptions, toRanks } from './sorts'
 
 export interface CataloguePage {
@@ -23,6 +23,15 @@ export interface ExternalLink {
   href: string | null
 }
 
+// a service of the record, with the other rule sets of the same service in the catalogue
+export interface RecordService {
+  title: string
+  // the catalogue filtered on the service
+  to: string
+  intro: string
+  ruleSets: { label: string, to: string }[]
+}
+
 export interface RecordDetail {
   title: string
   breadcrumb: UiBreadcrumbProps
@@ -33,6 +42,7 @@ export interface RecordDetail {
   sampleInput: string | null
   outputs: UiField[]
   legalResources: ExternalLink[]
+  services: RecordService[]
   summary: UiDefinition[]
 }
 
@@ -41,12 +51,12 @@ const WEB_PROTOCOLS = new Set(['http:', 'https:'])
 // the address of a repository, without the .git suffix or the final slash that may follow it
 const GITHUB_REPOSITORY = /^https:\/\/github\.com\/[^/]+\/[^/]+?(?=(?:\.git)?\/?$)/
 
-// the title and the description of a record are in French whatever the language of the page: the schema of contract asks for French only
+// the title and the description of a record are in the language of the page when the record has it, else in another one it has
 export function toRecordCard(record: RegistryRecord, locale: Locale = DEFAULT_LOCALE): UiCard {
   const messages = messagesOf(locale)
   return {
-    title: record['dct:title'].fr,
-    description: record['dct:description'].fr,
+    title: localizedText(record['dct:title'], locale),
+    description: localizedText(record['dct:description'], locale),
     to: localizePath(recordPath(record['dct:identifier']), locale),
     detail: record['cv:hasCompetentAuthority']['skos:prefLabel'],
     tags: [
@@ -80,16 +90,18 @@ export function toCataloguePage(records: RegistryRecord[], locale: Locale = DEFA
 
 function toSearchedText(record: RegistryRecord, locale: Locale): string {
   return [
-    record['dct:title'].fr,
-    record['dct:description'].fr,
+    localizedText(record['dct:title'], locale),
+    localizedText(record['dct:description'], locale),
     record['cv:hasCompetentAuthority']['skos:prefLabel'],
     facetLabel(record, 'cv:thematicArea', locale),
+    facetLabel(record, 'cprmv:isOutputOf', locale),
     ...(record['dct:subject'] ?? []),
-  ].join(' ')
+  ].filter(part => part !== '').join(' ')
 }
 
-export function toRecordDetail(record: RegistryRecord, locale: Locale = DEFAULT_LOCALE): RecordDetail {
-  const title = record['dct:title'].fr
+// the other records of the catalogue tell which rule sets share a service with this one
+export function toRecordDetail(record: RegistryRecord, locale: Locale = DEFAULT_LOCALE, catalogue: RegistryRecord[] = []): RecordDetail {
+  const title = localizedText(record['dct:title'], locale)
   const messages = messagesOf(locale)
   return {
     title,
@@ -99,13 +111,33 @@ export function toRecordDetail(record: RegistryRecord, locale: Locale = DEFAULT_
       facetLabel(record, 'cv:thematicArea', locale),
     ],
     badges: toBadges(record, messages),
-    description: record['dct:description'].fr,
+    description: localizedText(record['dct:description'], locale),
     inputs: toFields(record.input_schema, locale),
     sampleInput: toSampleInput(record),
     outputs: toFields(record.output_schema, locale),
     legalResources: (record['cprmv:isBasedOn'] ?? []).map(resource => externalLink(resource['schema:url'], resource['eli:title'])),
+    services: toServices(record, catalogue, locale),
     summary: toSummary(record, locale),
   }
+}
+
+function toServices(record: RegistryRecord, catalogue: RegistryRecord[], locale: Locale): RecordService[] {
+  const { record: texts } = messagesOf(locale)
+  return (record['cprmv:isOutputOf'] ?? []).map((service) => {
+    const ruleSets = catalogue
+      .filter(other => other['dct:identifier'] !== record['dct:identifier'] && (other['cprmv:isOutputOf'] ?? []).some(({ '@id': id }) => id === service['@id']))
+      .map(other => ({
+        label: localizedText(other['dct:title'], locale),
+        to: localizePath(recordPath(other['dct:identifier']), locale),
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label, messagesOf(locale).intl))
+    return {
+      title: localizedText(service['dct:title'], locale),
+      to: `${localizePath(routes.catalogue, locale)}?${new URLSearchParams({ [FACET_NAMES['cprmv:isOutputOf']]: service['@id'] })}`,
+      intro: texts.serviceRuleSets(ruleSets.length),
+      ruleSets,
+    }
+  })
 }
 
 function toSampleInput(record: RegistryRecord): string | null {

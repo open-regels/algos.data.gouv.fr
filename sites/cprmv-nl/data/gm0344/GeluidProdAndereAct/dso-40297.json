@@ -1,0 +1,38 @@
+{
+  "@id": "https://service.omgevingswet.overheid.nl/publiek/toepasbare-regels/api/toepasbareregelsuitvoerengegevens/v1/toepasbareRegels/40297",
+  "dct:identifier": "dso-40297",
+  "schema:version": "2023-07-12",
+  "dct:title": {
+    "nl": "Geluid veroorzaakt door activiteiten: indieningsvereisten informatie"
+  },
+  "dct:description": {
+    "nl": "De toepasbare regels (indieningsvereisten informatie) van Gemeente Utrecht voor de activiteit \"Geluid veroorzaakt door activiteiten\" in het Digitaal Stelsel Omgevingswet, gelezen via de CPRMV API."
+  },
+  "cprmv:validFrom": "2024-01-01",
+  "cprmv:validUntil": null,
+  "dct:subject": [
+    "omgevingswet",
+    "dso",
+    "indieningsvereisten informatie"
+  ],
+  "dct:source": "https://acc.cprmv.open-regels.nl/rules/DSO_40297_2026-12-16_0",
+  "source_commit": null,
+  "dct:created": null,
+  "dct:modified": "2023-07-12",
+  "cv:hasCompetentAuthority": {
+    "@id": "https://identifier.overheid.nl/tooi/id/gemeente/gm0344",
+    "skos:prefLabel": "Gemeente Utrecht"
+  },
+  "cv:thematicArea": "environment",
+  "cprmv:method": "sttr",
+  "source_openness": "open",
+  "cprmv:isBasedOn": null,
+  "cprmv:isOutputOf": [
+    {
+      "@id": "https://service.omgevingswet.overheid.nl/publiek/toepasbare-regels/api/rtrgegevens/v2/activiteiten/nl.imow-gm0344.activiteit.GeluidProdAndereAct",
+      "dct:title": {
+        "nl": "Geluid veroorzaakt door activiteiten"
+      }
+    }
+  ]
+}

@@ -63,6 +63,33 @@ useHead({ title: detail.value.title })
           </li>
         </ul>
       </UiSection>
+      <UiSection
+        v-if="detail.services.length > 0"
+        :title="messages.record.services"
+      >
+        <div
+          v-for="service in detail.services"
+          :key="service.to"
+        >
+          <h3>{{ service.title }}</h3>
+          <p>{{ service.intro }}</p>
+          <ul v-if="service.ruleSets.length > 0">
+            <li
+              v-for="ruleSet in service.ruleSets"
+              :key="ruleSet.to"
+            >
+              <NuxtLink :to="ruleSet.to">
+                {{ ruleSet.label }}
+              </NuxtLink>
+            </li>
+          </ul>
+          <p>
+            <NuxtLink :to="service.to">
+              {{ messages.record.serviceInCatalogue }}
+            </NuxtLink>
+          </p>
+        </div>
+      </UiSection>
       <template #aside>
         <UiDefinitionList
           :title="messages.record.summary"

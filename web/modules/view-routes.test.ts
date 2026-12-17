@@ -48,7 +48,7 @@ describe('localizePages', () => {
     const pages = localizePages([
       { name: 'catalogue', path: '/', file: 'CatalogueView.vue' },
       { name: 'record', path: '/regles/:identifier', file: 'RecordView.vue' },
-    ])
+    ], ['fr', 'nl'])
     expect(pages).toEqual([
       {
         name: 'catalogue',
@@ -74,6 +74,16 @@ describe('localizePages', () => {
         file: 'RecordView.vue',
         meta: { locale: 'nl' },
       },
+    ])
+  })
+
+  it('serves a site whose default language is Dutch at its addresses in Dutch, and French under /fr', () => {
+    const pages = localizePages([
+      { name: 'catalogue', path: '/', file: 'CatalogueView.vue' },
+    ], ['nl', 'fr'])
+    expect(pages.map(({ name, path, meta }) => ({ name, path, locale: meta?.locale }))).toEqual([
+      { name: 'catalogue', path: '/', locale: 'nl' },
+      { name: 'catalogue___fr', path: '/fr', locale: 'fr' },
     ])
   })
 })

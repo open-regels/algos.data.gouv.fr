@@ -1,0 +1,38 @@
+{
+  "@id": "https://service.omgevingswet.overheid.nl/publiek/toepasbare-regels/api/toepasbareregelsuitvoerengegevens/v1/toepasbareRegels/40348",
+  "dct:identifier": "dso-40348",
+  "schema:version": "2023-07-12",
+  "dct:title": {
+    "nl": "Dieren slachten en dierlijke bijproducten bewerken of vlees, vis of organen uitsnijden: conclusie"
+  },
+  "dct:description": {
+    "nl": "De toepasbare regels (conclusie) van Gemeente Utrecht voor de activiteit \"Dieren slachten en dierlijke bijproducten bewerken of vlees, vis of organen uitsnijden\" in het Digitaal Stelsel Omgevingswet, gelezen via de CPRMV API."
+  },
+  "cprmv:validFrom": "2024-01-01",
+  "cprmv:validUntil": null,
+  "dct:subject": [
+    "omgevingswet",
+    "dso",
+    "conclusie"
+  ],
+  "dct:source": "https://acc.cprmv.open-regels.nl/rules/DSO_40348_2026-12-16_0",
+  "source_commit": null,
+  "dct:created": null,
+  "dct:modified": "2023-07-12",
+  "cv:hasCompetentAuthority": {
+    "@id": "https://identifier.overheid.nl/tooi/id/gemeente/gm0344",
+    "skos:prefLabel": "Gemeente Utrecht"
+  },
+  "cv:thematicArea": "environment",
+  "cprmv:method": "sttr",
+  "source_openness": "open",
+  "cprmv:isBasedOn": null,
+  "cprmv:isOutputOf": [
+    {
+      "@id": "https://service.omgevingswet.overheid.nl/publiek/toepasbare-regels/api/rtrgegevens/v2/activiteiten/nl.imow-gm0344.activiteit.DierenSlachten",
+      "dct:title": {
+        "nl": "Dieren slachten en dierlijke bijproducten bewerken of vlees, vis of organen uitsnijden"
+      }
+    }
+  ]
+}

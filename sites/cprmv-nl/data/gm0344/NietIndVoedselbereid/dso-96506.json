@@ -1,0 +1,38 @@
+{
+  "@id": "https://service.omgevingswet.overheid.nl/publiek/toepasbare-regels/api/toepasbareregelsuitvoerengegevens/v1/toepasbareRegels/96506",
+  "dct:identifier": "dso-96506",
+  "schema:version": "2025-04-17",
+  "dct:title": {
+    "nl": "Voedsel bereiden, geen voedingsmiddelenindustrie: indieningsvereisten informatie"
+  },
+  "dct:description": {
+    "nl": "De toepasbare regels (indieningsvereisten informatie) van Gemeente Utrecht voor de activiteit \"Voedsel bereiden, geen voedingsmiddelenindustrie\" in het Digitaal Stelsel Omgevingswet, gelezen via de CPRMV API."
+  },
+  "cprmv:validFrom": "2025-04-18",
+  "cprmv:validUntil": null,
+  "dct:subject": [
+    "omgevingswet",
+    "dso",
+    "indieningsvereisten informatie"
+  ],
+  "dct:source": "https://acc.cprmv.open-regels.nl/rules/DSO_96506_2026-12-16_0",
+  "source_commit": null,
+  "dct:created": null,
+  "dct:modified": "2025-04-17",
+  "cv:hasCompetentAuthority": {
+    "@id": "https://identifier.overheid.nl/tooi/id/gemeente/gm0344",
+    "skos:prefLabel": "Gemeente Utrecht"
+  },
+  "cv:thematicArea": "environment",
+  "cprmv:method": "sttr",
+  "source_openness": "open",
+  "cprmv:isBasedOn": null,
+  "cprmv:isOutputOf": [
+    {
+      "@id": "https://service.omgevingswet.overheid.nl/publiek/toepasbare-regels/api/rtrgegevens/v2/activiteiten/nl.imow-gm0344.activiteit.NietIndVoedselbereid",
+      "dct:title": {
+        "nl": "Voedsel bereiden, geen voedingsmiddelenindustrie"
+      }
+    }
+  ]
+}

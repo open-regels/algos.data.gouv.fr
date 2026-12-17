@@ -34,11 +34,13 @@ describe('requiredGatheredProperties', () => {
       'Culture',
       'Santé',
       'Citoyenneté',
+      'Environnement',
     ])
     expect(byProperty('cprmv:method')?.formatValues).toEqual([
       'Publicodes',
       'OpenFisca',
       'Catala',
+      'STTR',
       'Autre moteur',
     ])
     expect(byProperty('source_openness')?.formatValues).toEqual(['Code ouvert', 'Code partiellement ouvert', 'Code fermé'])

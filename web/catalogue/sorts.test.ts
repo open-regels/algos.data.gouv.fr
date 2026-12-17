@@ -15,7 +15,7 @@ function record(title: string, dates: Partial<Pick<RegistryRecord, 'dct:created'
 function order(records: RegistryRecord[], sort: string): string[] {
   const ranks = toRanks(records)
   return records
-    .map((item, index) => ({ title: item['dct:title'].fr, rank: ranks[index]![sort]! }))
+    .map((item, index) => ({ title: item['dct:title'].fr ?? '', rank: ranks[index]![sort]! }))
     .sort((a, b) => a.rank - b.rank)
     .map(({ title }) => title)
 }

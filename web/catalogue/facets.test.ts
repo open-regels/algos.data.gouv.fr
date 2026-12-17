@@ -1,6 +1,6 @@
 import type { RegistryRecord } from '@datagouv/algos-core'
 import { describe, expect, it } from 'vitest'
-import { toFilters } from './facets.ts'
+import { toFacetValues, toFilters } from './facets.ts'
 import { exampleRecord as prestagri } from './fixtures/record.ts'
 
 const passCulture: RegistryRecord = {
@@ -45,5 +45,53 @@ describe('toFilters', () => {
 
   it('gives no filter for a facet with a single value in the records, and the authority last', () => {
     expect(toFilters([prestagri, passCulture]).map(filter => filter.name)).toEqual(['domaine', 'moteur', 'organisme'])
+  })
+
+  it('offers each service once, named in the language of the page, and none for a record without a service', () => {
+    const service = {
+      '@id': 'https://example.org/services/permis',
+      'dct:title': { fr: 'Permis', nl: 'Vergunning' },
+    }
+    const other = {
+      '@id': 'https://example.org/services/melding',
+      'dct:title': { nl: 'Melding' },
+    }
+    const filters = toFilters([
+      {
+        ...prestagri,
+        'cprmv:isOutputOf': [service],
+      },
+      {
+        ...passCulture,
+        'cprmv:isOutputOf': [service, other],
+      },
+      { ...prestagri, 'dct:identifier': 'sans-service' },
+    ], 'nl')
+    expect(filters.find(filter => filter.name === 'service')).toEqual({
+      name: 'service',
+      label: 'Dienst',
+      allLabel: 'Alle diensten',
+      options: [
+        { value: 'https://example.org/services/melding', label: 'Melding' },
+        { value: 'https://example.org/services/permis', label: 'Vergunning' },
+      ],
+    })
+  })
+})
+
+describe('toFacetValues', () => {
+  it('gives a record every service it belongs to, and no value when it has none', () => {
+    const services: NonNullable<RegistryRecord['cprmv:isOutputOf']> = [
+      {
+        '@id': 'https://example.org/services/permis',
+        'dct:title': { fr: 'Permis' },
+      },
+      {
+        '@id': 'https://example.org/services/melding',
+        'dct:title': { nl: 'Melding' },
+      },
+    ]
+    expect(toFacetValues({ ...prestagri, 'cprmv:isOutputOf': services }).service).toEqual(['https://example.org/services/permis', 'https://example.org/services/melding'])
+    expect(toFacetValues(prestagri).service).toEqual([])
   })
 })
